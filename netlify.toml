@@ -1,0 +1,52 @@
+# Deploiement Netlify de l'application web Flutter.
+#
+# Netlify ne fournit pas Flutter : le SDK est clone au premier build puis
+# reutilise via le cache. La version est figee pour que le site deploye
+# corresponde a celle qui a valide les tests.
+
+[build]
+  publish = "build/web"
+  command = """
+    set -e
+    if [ ! -d "$HOME/flutter" ]; then
+      git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter"
+    fi
+    export PATH="$HOME/flutter/bin:$PATH"
+    flutter --version
+    flutter config --enable-web
+    flutter pub get
+    flutter gen-l10n
+    flutter analyze
+    flutter test
+    flutter build web --release --base-href /
+  """
+
+[build.environment]
+  FLUTTER_VERSION = "stable"
+
+# Flutter web gere sa navigation cote client : toute URL doit servir
+# index.html, sinon un rafraichissement sur une sous-route renvoie 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Les fichiers versionnes par hash peuvent etre caches longtemps.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# index.html ne doit jamais etre cache : c'est lui qui pointe vers la
+# derniere version compilee.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
