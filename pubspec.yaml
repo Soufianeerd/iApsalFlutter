@@ -33,3 +33,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    # Polices Unicode du PDF. Helvetica, police par defaut du paquet `pdf`,
+    # ne couvre que Latin-1 : sans ces fichiers, un document en russe ou en
+    # arabe ne contient que des losanges noirs.
+    #
+    # Noto Sans (latin-grec-cyrillique) et Noto Sans Arabic, sous licence
+    # SIL Open Font 1.1 — texte integral dans assets/fonts/OFL.txt.
+    # Poids total : 1,7 Mo.
+    - assets/fonts/

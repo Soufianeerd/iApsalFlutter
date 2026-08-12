@@ -1,6 +1,7 @@
 import '../models/salaire.dart';
 import 'impots.dart';
 import 'cls_maths.dart';
+import 'composants_remuneration.dart';
 import 'parametres_paie.dart';
 import 'validation_entrees.dart';
 
@@ -225,68 +226,116 @@ class CalculSalaire {
     final double heures = voSalaire.dHMC;
 
     // ── Assiettes ───────────────────────────────────────────────────
-    // Le brut social comprend les avantages en nature.
-    final double brutSocial = voSalaire.dBrut + voSalaire.dAvNat;
+    //
+    // Les sept assiettes sont **construites depuis la matrice officielle du
+    // CCSS**, chaque branche recevant les seuls composants que le tableau
+    // « Overview of elements to declare and contribution bases » lui
+    // rattache. Voir `composants_remuneration.dart`.
+    //
+    // Le mode simple actuel ne connaît que deux champs ; il passe donc par
+    // l'adaptateur historique — `dBrut` devient la rémunération de base,
+    // `dAvNat` rejoint la ligne des avantages. **Il emprunte pourtant le
+    // même moteur d'assiettes que le futur mode avancé** : il n'y a qu'une
+    // seule projection, pas deux implémentations à faire diverger.
+    final composants = ComposantsRemuneration.depuisModeleHistorique(
+      brut: voSalaire.dBrut,
+      avantageNature: voSalaire.dAvNat,
+    );
 
-    // Minimum cotisable : l'assiette maladie et pension ne peut pas descendre
-    // sous le SSM, proratisé aux heures pour un temps partiel.
+    // Minimum cotisable : l'assiette ne peut pas descendre sous le SSM,
+    // proratisé aux heures pour un temps partiel.
     final double planchier = _minimumCotisable(voSalaire, p, heures);
     voSalaire.minimumCotisableApplique = planchier;
-    final double assietteMinimee =
-        brutSocial < planchier ? planchier : brutSocial;
 
-    final double assiettePlafonnee = assietteMinimee > p.plafondCotisable
-        ? p.plafondCotisable
-        : assietteMinimee;
-
-    // L'assiette « prestations en espèces » retient le brut en numéraire seul.
-    double assietteEspeces = _maths.myRound(voSalaire.dBrut, 2);
-    if (assietteEspeces < planchier) assietteEspeces = planchier;
-    if (assietteEspeces > p.plafondCotisable) {
-      assietteEspeces = p.plafondCotisable;
+    /// Applique le plancher puis le plafond à une assiette brute.
+    double borner(double assiette) {
+      if (assiette < planchier) assiette = planchier;
+      if (assiette > p.plafondCotisable) assiette = p.plafondCotisable;
+      return assiette;
     }
+
+    /// Assiette d'une branche, matrice puis bornes.
+    ///
+    /// **Chaque branche reste distincte, même quand deux d'entre elles
+    /// coïncident aujourd'hui.** « Mutualité » et « maladie espèces » portent
+    /// actuellement la même ligne dans la matrice CCSS, donc la même
+    /// assiette — mais ce sont deux branches réglementaires séparées, qu'un
+    /// texte futur peut faire diverger. Aucune équivalence structurelle n'est
+    /// créée entre elles.
+    double assietteDe(BrancheCotisation b) =>
+        borner(_maths.myRound(composants.assietteBrute(b), 2));
+
+    final double assietteSoins = assietteDe(BrancheCotisation.maladieSoins);
+    final double assietteEspeces = assietteDe(BrancheCotisation.maladieEspeces);
+    final double assiettePension = assietteDe(BrancheCotisation.pension);
+    final double assietteAccident = assietteDe(BrancheCotisation.accident);
+    final double assietteMutualite = assietteDe(BrancheCotisation.mutualite);
+    final double assietteSanteTravail =
+        assietteDe(BrancheCotisation.santeTravail);
+
+    // La dépendance a sa propre assiette : **ni relevée au minimum, ni
+    // réduite au plafond** (CCSS, « Assiettes de cotisation »). Elle ne passe
+    // donc pas par `borner`.
+    final double assietteDependanceBrute =
+        _maths.myRound(composants.assietteBrute(BrancheCotisation.dependance), 2);
 
     voSalaire.dTxCMP = p.tauxPensionSalarie * 100;
 
     // ── Cotisations salariales ──────────────────────────────────────
     voSalaire.dCotisCMS =
-        _cotisation(assiettePlafonnee, p.tauxMaladieSoinsSalarie);
+        _cotisation(assietteSoins, p.tauxMaladieSoinsSalarie);
     voSalaire.dCotisCME = _cotisation(assietteEspeces, p.tauxEspecesSalarie);
-    voSalaire.dCotisCMP =
-        _cotisation(assiettePlafonnee, p.tauxPensionSalarie);
+    voSalaire.dCotisCMP = _cotisation(assiettePension, p.tauxPensionSalarie);
 
     // ── Contribution dépendance ─────────────────────────────────────
-    // Assiette NON plafonnée, abattement = SSM / 4, proratisé sous 150 h.
-    // La base ne peut jamais être négative.
+    // Assiette non bornée, diminuée de l'abattement publié, proratisé sous
+    // 150 h. La base ne peut jamais être négative.
     final double abattement = _abattementDependance(p, heures);
     final double baseDependance =
-        (brutSocial - abattement) > 0 ? (brutSocial - abattement) : 0.0;
+        (assietteDependanceBrute - abattement) > 0
+            ? (assietteDependanceBrute - abattement)
+            : 0.0;
     voSalaire.dCotisDep = _cotisation(baseDependance, p.tauxDependance);
 
     // ── Cotisations patronales ──────────────────────────────────────
     voSalaire.dCotisSoinsPatr =
-        _cotisation(assiettePlafonnee, p.tauxMaladieSoinsEmployeur);
+        _cotisation(assietteSoins, p.tauxMaladieSoinsEmployeur);
     voSalaire.dCotisEspecesPatr =
         _cotisation(assietteEspeces, p.tauxEspecesEmployeur);
     voSalaire.dCotisPensionPatr =
-        _cotisation(assiettePlafonnee, p.tauxPensionEmployeur);
+        _cotisation(assiettePension, p.tauxPensionEmployeur);
 
     // Le facteur a déjà été validé : il figure exactement au barème légal.
     final double tauxAccident = p.tauxAccident(voSalaire.facteurBonusMalus);
     voSalaire.tauxAccidentApplique = tauxAccident;
-    voSalaire.dCotisASACPatr = _cotisation(assiettePlafonnee, tauxAccident);
+    voSalaire.dCotisASACPatr = _cotisation(assietteAccident, tauxAccident);
 
     // Classe validée en amont, ou classe 2 explicitement demandée.
     final double tauxMutu = voSalaire.nouvelAffilieMutualite
         ? p.tauxMutualiteNouvelAffilie
         : p.tauxMutualite(voSalaire.iMutualite)!;
     voSalaire.tauxMutualiteApplique = tauxMutu;
-    voSalaire.dCotisMutuPatr = _cotisation(assiettePlafonnee, tauxMutu);
+
+    // Assiette de la mutualité : **le numéraire mensuel seul**.
+    //
+    // SOURCE : CCSS, « Declare wages », tableau « Overview of elements to
+    // declare and contribution bases » — consulté le 11/08/2026. La ligne
+    // « Gratuities, financial participation, benefits in cash or in kind »
+    // porte **No** en mutualité.
+    //
+    // Le moteur les y incluait, via `assiettePlafonnee` qui comprend
+    // l'avantage en nature. Sur un avantage de 500 EUR en classe 1, cela
+    // surfacturait 1,15 EUR par mois a l'employeur.
+    //
+    // La ligne « mutualite » de la matrice est **identique** a celle de
+    // « maladie especes » : memes composants inclus, memes exclus. Les deux
+    // partagent donc la meme assiette, ce que le code exprime directement.
+    voSalaire.dCotisMutuPatr = _cotisation(assietteMutualite, tauxMutu);
 
     final double tauxSante =
         voSalaire.santeAuTravailApplicable ? p.tauxSanteTravail : 0.0;
     voSalaire.tauxSanteTravailApplique = tauxSante;
-    voSalaire.dCotisSATPatr = _cotisation(assiettePlafonnee, tauxSante);
+    voSalaire.dCotisSATPatr = _cotisation(assietteSanteTravail, tauxSante);
 
     // Compatibilité : ancien agrégat patronal « sécurité sociale ».
     voSalaire.dCotisSecuPatr = 0;
@@ -297,7 +346,7 @@ class CalculSalaire {
     final Impots impot = Impots();
     impot.classe = voSalaire.iclasse;
     impot.imposable =
-        brutSocial - voSalaire.partsTrav() - voSalaire.dDeduc;
+        composants.totalVerse - voSalaire.partsTrav() - voSalaire.dDeduc;
     impot.iAnnee = voSalaire.datePaieEffective.year;
     impot.baremeFiscal = p.baremeFiscal;
     voSalaire.dimposable = impot.imposable;
@@ -309,21 +358,24 @@ class CalculSalaire {
         (voSalaire.dimposable * voSalaire.dTxImpot).truncateToDouble() / 100,
         2,
       );
-      voSalaire.dImpot = ((dTemp * 10) + 0.0001).floorToDouble() / 10;
+      // Même règle d'arrondi que le barème : la retenue tombe sur un
+      // multiple de 0,10 €, qu'elle vienne d'un taux manuel ou d'une table.
+      voSalaire.dImpot = _maths.planchierDixCentimes(dTemp);
     }
 
     // ── Crédits d'impôt ─────────────────────────────────────────────
     voSalaire.dCISSM = _calculCISSM(
-      brutSocial,
+      composants.totalVerse,
       heures,
       voSalaire.datePaieEffective,
       p.cissmMontantMax,
     );
 
     if (voSalaire.bCalculCI) {
-      voSalaire.dCI = _calculCI(brutSocial, p.millesimeCredits);
+      voSalaire.dCI = _calculCI(composants.totalVerse, p.millesimeCredits);
       if (p.millesimeCredits >= 2024) {
-        voSalaire.dCICO2 = _calculCICO2(brutSocial, p.millesimeCredits);
+        voSalaire.dCICO2 =
+            _calculCICO2(composants.totalVerse, p.millesimeCredits);
       }
       // CIC — reproduction du comportement de l'application iOS publiee.
       //
@@ -340,17 +392,38 @@ class CalculSalaire {
       //   brut 2 000 -> CalculCIC = 6,65  -> affiche 3,33
       //   brut 5 000 -> CalculCIC = 44,00 -> affiche 22,00
       //
-      // ATTENTION : aucune base legale n'a ete identifiee pour ce
-      // comportement. Le CIC etait une mesure conjoncturelle de 2023,
-      // abrogee depuis, et la division par deux ne correspond a aucun
-      // texte. Il est reproduit sur demande explicite du proprietaire du
-      // produit, pour parite avec l'application iOS en service.
-      // Voir AUDIT_FINAL_MIGRATION_SWIFT_FLUTTER.md, section 2.2.
-      voSalaire.dCIC = _maths.roundUP(_calculCIC(brutSocial) / 2, 2);
+      // BASE LEGALE — correction d'une note anterieure erronee.
+      //
+      // Un commentaire precedent affirmait qu'aucun texte ne justifiait la
+      // division par deux. C'est FAUX : le **projet de loi n° 8775**
+      // (Resilienzpak 2026) porte des formules de CIC salarie qui comportent
+      // explicitement le `/ 2`, avec application prevue du 01/06/2026 au
+      // 31/12/2026 :
+      //
+      //   < 1 125          -> 0
+      //   1 125 -> 1 250   -> ((brut - 1125) * 4/125) / 2
+      //   1 250 -> 2 100   -> ((brut - 1250) * 3/850 + 4) / 2
+      //   2 100 -> 4 600   -> ((brut - 2100) * 37/2500 + 7) / 2
+      //   4 600 -> 9 500   -> 22
+      //   ...              -> arrondi au cent superieur
+      //
+      // Notre implementation reproduit ces formules. Sept points releves sur
+      // l'application iOS concordent au centime : 1 200 -> 1,20 ;
+      // 1 300 -> 2,09 ; 2 000 -> 3,33 ; 3 000 -> 10,16 ; 4 000 -> 17,57 ;
+      // 4 527,77 -> 21,47 ; 5 000 -> 22,00.
+      //
+      // RESERVE IMPORTANTE. Au 3 aout 2026 le dossier 8775 est toujours
+      // « en commission » a la Chambre des Deputes : le texte n'est PAS
+      // promulgue. Un credit verse sur une base non definitive est un risque.
+      //
+      // Ce risque n'est plus tacite : le CIC est desormais conditionne au
+      // statut juridique de la periode et au mode d'execution du moteur.
+      voSalaire.dCIC =
+          _creditConjoncturel(voSalaire, p, composants.totalVerse);
     }
 
     if (p.millesimeCredits == 2023 && voSalaire.datePaieEffective.month < 4) {
-      voSalaire.dCIE = _calculCIE(brutSocial);
+      voSalaire.dCIE = _calculCIE(composants.totalVerse);
     }
 
     // ── Net ─────────────────────────────────────────────────────────
@@ -366,7 +439,9 @@ class CalculSalaire {
     voSalaire.dNet = _maths.myRound((net * 1000).truncateToDouble() / 1000, 2);
     voSalaire.dCoutTotPatr = voSalaire.coutEmployeur();
 
-    _construireLignes(voSalaire, p, assiettePlafonnee, assietteEspeces,
+    _construireLignes(voSalaire, p, assietteSoins, assietteEspeces,
+        assiettePension, assietteAccident, assietteMutualite,
+        assietteSanteTravail,
         baseDependance, tauxAccident, tauxMutu, tauxSante);
 
     return true;
@@ -392,13 +467,31 @@ class CalculSalaire {
     s.dCISSM = 0;
     s.dimposable = 0;
     s.lignes = [];
+
+    // Le calcul recommence : ses propres avertissements aussi.
+    //
+    // Sans ce nettoyage, `rechercherBrutPourNet` — qui rappelle ce calcul des
+    // centaines de fois — empilerait des centaines de copies du même message.
+    // Les avertissements venant d'ailleurs, comme celui de la migration d'une
+    // sauvegarde v1, sont conservés : ils ne sont pas produits ici.
+    s.dispositionNonPromulgueeAppliquee = false;
+    s.avertissements.removeWhere(messagesMoteur.contains);
   }
 
+  /// Détail ligne à ligne, **chaque branche avec sa propre assiette**.
+  ///
+  /// Deux branches peuvent porter la même valeur — mutualité et maladie
+  /// espèces aujourd'hui — sans partager de paramètre : elles restent
+  /// séparées et versionnables indépendamment.
   void _construireLignes(
     Salaire s,
     ParametresPaie p,
-    double assiettePlafonnee,
+    double assietteSoins,
     double assietteEspeces,
+    double assiettePension,
+    double assietteAccident,
+    double assietteMutualite,
+    double assietteSanteTravail,
     double baseDependance,
     double tauxAccident,
     double tauxMutu,
@@ -408,7 +501,7 @@ class CalculSalaire {
     s.lignes = [
       LigneCotisation(
         libelle: 'Maladie — soins de santé',
-        assiette: assiettePlafonnee,
+        assiette: assietteSoins,
         taux: p.tauxMaladieSoinsSalarie,
         montant: s.dCotisCMS,
         nature: NatureCotisation.salariale,
@@ -424,7 +517,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Pension',
-        assiette: assiettePlafonnee,
+        assiette: assiettePension,
         taux: p.tauxPensionSalarie,
         montant: s.dCotisCMP,
         nature: NatureCotisation.salariale,
@@ -440,7 +533,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Maladie — soins de santé (employeur)',
-        assiette: assiettePlafonnee,
+        assiette: assietteSoins,
         taux: p.tauxMaladieSoinsEmployeur,
         montant: s.dCotisSoinsPatr,
         nature: NatureCotisation.patronale,
@@ -456,7 +549,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Pension (employeur)',
-        assiette: assiettePlafonnee,
+        assiette: assiettePension,
         taux: p.tauxPensionEmployeur,
         montant: s.dCotisPensionPatr,
         nature: NatureCotisation.patronale,
@@ -464,7 +557,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Assurance accident',
-        assiette: assiettePlafonnee,
+        assiette: assietteAccident,
         taux: tauxAccident,
         montant: s.dCotisASACPatr,
         nature: NatureCotisation.patronale,
@@ -472,7 +565,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Mutualité des employeurs (classe ${s.iMutualite})',
-        assiette: assiettePlafonnee,
+        assiette: assietteMutualite,
         taux: tauxMutu,
         montant: s.dCotisMutuPatr,
         nature: NatureCotisation.patronale,
@@ -480,7 +573,7 @@ class CalculSalaire {
       ),
       LigneCotisation(
         libelle: 'Santé au travail',
-        assiette: assiettePlafonnee,
+        assiette: assietteSanteTravail,
         taux: tauxSante,
         montant: s.dCotisSATPatr,
         nature: NatureCotisation.patronale,
@@ -512,33 +605,135 @@ class CalculSalaire {
 
   /// Abattement mensuel de l'assurance dépendance.
   ///
-  /// Complet (SSM / 4) à partir de 150 heures déclarées ; en dessous,
-  /// proratisé par rapport à 173 heures.
+  /// Complet à partir de 150 heures déclarées ; en dessous, proratisé par
+  /// rapport à 173 heures.
+  ///
+  /// La valeur complète vient du référentiel — publiée par le CCSS quand elle
+  /// est connue, reconstituée depuis le quart du SSM sinon — et arrive déjà
+  /// arrondie au centime. Elle n'est donc plus ré-arrondie ici : le faire
+  /// serait au mieux inutile, au pire une seconde occasion de dériver.
   double _abattementDependance(ParametresPaie p, double heures) {
     final double complet = p.abattementDependanceComplet;
-    if (heures >= seuilHeuresAbattementComplet) {
-      return _maths.myRound(complet, 2);
-    }
+    if (heures >= seuilHeuresAbattementComplet) return complet;
     return _maths.myRound(complet * heures / heuresReference, 2);
   }
 
+  /// Message affiché lorsqu'une disposition non promulguée est appliquée.
+  ///
+  /// Volontairement placé ici, sur une constante publique, pour que l'écran,
+  /// le PDF et les tests parlent tous du même texte.
+  static const String avertissementCicProjet =
+      'Le crédit d\'impôt conjoncturel (CIC) appliqué repose sur le projet de '
+      'loi n° 8775, qui n\'est pas promulgué à ce jour. Ce montant est '
+      'indicatif : il peut changer ou disparaître si le texte est amendé ou '
+      'abandonné.';
+
+  /// Message affiché lorsque le mode `legal` écarte le CIC.
+  static const String avertissementCicEcarte =
+      'Mode « légal » : le crédit d\'impôt conjoncturel (CIC) n\'est pas '
+      'appliqué, le projet de loi n° 8775 n\'étant pas promulgué. '
+      'L\'application Apsal, elle, l\'applique.';
+
+  /// Messages produits par le moteur lui-même.
+  ///
+  /// Ils sont retirés au début de chaque calcul, contrairement à ceux venant
+  /// d'ailleurs — la migration d'une sauvegarde v1, par exemple, qui doit
+  /// survivre à un recalcul.
+  static const List<String> messagesMoteur = [
+    avertissementCicProjet,
+    avertissementCicEcarte,
+  ];
+
+  /// Crédit d'impôt conjoncturel, sous condition de force juridique.
+  ///
+  /// | Statut de la période | Mode `legal` | Mode `apsal` |
+  /// |---|---|---|
+  /// | `promulgue` | appliqué | appliqué |
+  /// | `projet` | **nul** | appliqué **+ avertissement** |
+  /// | `absent` | nul | nul |
+  ///
+  /// La formule elle-même est inchangée : `roundUP(CalculCIC(brut) / 2, 2)`.
+  /// Seule sa mise en œuvre est désormais subordonnée au statut du texte.
+  double _creditConjoncturel(
+    Salaire voSalaire,
+    ParametresPaie p,
+    double brutSocial,
+  ) {
+    switch (p.cicStatut) {
+      case StatutDisposition.absent:
+        return 0.0;
+
+      case StatutDisposition.projet:
+        if (voSalaire.modeMoteur == ModeMoteur.legal) {
+          // Rien n'est versé, mais le silence serait trompeur : l'utilisateur
+          // qui compare avec Apsal doit comprendre l'écart.
+          voSalaire.avertissements.add(avertissementCicEcarte);
+          return 0.0;
+        }
+        voSalaire.dispositionNonPromulgueeAppliquee = true;
+        voSalaire.avertissements.add(avertissementCicProjet);
+        return _maths.roundUP(_calculCIC(brutSocial) / 2, 2);
+
+      case StatutDisposition.promulgue:
+        return _maths.roundUP(_calculCIC(brutSocial) / 2, 2);
+    }
+  }
+
+  /// Montant d'une cotisation.
+  ///
+  /// La règle — troncature au millième puis arrondi commercial au centime —
+  /// est inchangée. Seule son exécution l'est : elle passe par
+  /// `ClsMaths.montantCotisation`, qui reste en arithmétique entière et ne
+  /// laisse plus le bruit binaire décider du dernier centime.
+  ///
+  /// L'écriture précédente, `myRound(trunc(assiette × taux × 1000) / 1000, 2)`,
+  /// se trompait d'un centime sur environ une ligne sur 167. Voir le
+  /// commentaire de `ClsMaths.montantCotisation` pour la mesure complète.
   double _cotisation(double assiette, double taux) {
-    if (assiette <= 0 || taux <= 0) return 0.0;
-    final double brut = assiette * taux * 1000;
-    return _maths.myRound(brut.truncateToDouble() / 1000, 2);
+    return _maths.montantCotisation(assiette, taux);
   }
 
   // ── CISSM ─────────────────────────────────────────────────────────
   /// Crédit d'impôt salaire social minimum (art. 139quater L.I.R.).
   ///
-  /// Méthode officielle (ACD, « Exemples de calcul du CISSM ») :
-  ///  1. reconstituer un salaire mensuel FICTIF à temps plein :
-  ///     brut × heures théoriques du mois ÷ heures réellement déclarées ;
-  ///  2. appliquer le barème au salaire fictif ;
-  ///  3. proratiser le crédit obtenu : × heures réelles ÷ heures théoriques.
+  /// **Source de vérité : la loi**, et non l'application iOS en service.
   ///
-  /// Montant maximal : 70 € jusqu'à l'année d'imposition 2024,
-  /// 81 € à partir de l'année d'imposition 2025.
+  /// Article 139quater L.I.R., texte coordonné en vigueur au 1er janvier 2026.
+  /// Sur le salaire mensuel brut, ou le brut mensuel **fictif** équivalent
+  /// temps plein pour un temps partiel ou un mois incomplet :
+  ///
+  /// | Brut mensuel fictif | CISSM |
+  /// |---|---|
+  /// | < 1 800 € | 0 € |
+  /// | 1 800 → 3 000 € | **81 €** (70 € jusqu'à l'année d'imposition 2024) |
+  /// | > 3 000 → 3 600 € | `max / 600 × (3 600 − fictif)` |
+  /// | ≥ 3 600 € | 0 € |
+  ///
+  /// Arrondi au **cent supérieur**. Le crédit obtenu sur le fictif est ensuite
+  /// **proratisé** sur les heures effectivement rémunérées.
+  ///
+  /// Les exemples officiels de l'ACD sont reproduits au centime — voir le
+  /// groupe F de `test/conformite_legale_test.dart` :
+  ///
+  /// | Exemple ACD | Attendu | Obtenu |
+  /// |---|---|---|
+  /// | 2 637,79 € temps plein | 81,00 | 81,00 |
+  /// | 3 165,35 € temps plein | 58,68 | 58,68 |
+  /// | 1 318,90 € mi-temps (86,5 h) | 40,50 | 40,50 |
+  ///
+  /// **Trois écarts de l'application iOS, volontairement NON reproduits** —
+  /// aucun ne trouve de fondement dans l'article 139quater :
+  ///
+  ///  1. plafond de **70 €** au lieu de 81 € : montant de l'année
+  ///     d'imposition 2024, périmé depuis ;
+  ///  2. référence au **calendrier du mois** (jours ouvrés × 8, soit 176 h en
+  ///     juin 2026) au lieu de la mensualisation à 173 h ;
+  ///  3. **troncature du fictif à l'euro** (`Int()` en Swift), qui décale
+  ///     l'exemple ACD n°2 de 5 centimes.
+  ///
+  /// Conséquence assumée : sur la plage 1 800-3 600 €, l'écran Flutter
+  /// n'affiche pas les mêmes montants que l'application iOS. C'est la loi qui
+  /// est suivie. L'écart est mesuré dans le groupe U.
   double _calculCISSM(
     double brutSocial,
     double heures,
@@ -547,42 +742,34 @@ class CalculSalaire {
   ) {
     if (heures <= 0 || brutSocial <= 0) return 0.0;
 
-    final int heuresTheoriques = _heuresTheoriquesMois(datePaie);
-    if (heuresTheoriques <= 0) return 0.0;
+    // Salaire mensuel fictif équivalent temps plein.
+    //
+    // La référence légale est la mensualisation à **173 h**, pas le calendrier
+    // du mois. Pour un temps plein à 173 h, le fictif vaut donc exactement le
+    // brut : on évite la division-multiplication, qui introduirait une erreur
+    // de représentation binaire (3 456 / 173 × 173 ≠ 3 456 en `double`, d'où
+    // 19,45 au lieu de 19,44).
+    final double brutFictif = heures == heuresReference
+        ? brutSocial
+        : brutSocial / heures * heuresReference;
 
-    final double brutFictif = _maths.myRound(
-      (brutSocial / heures * heuresTheoriques * 1000).truncateToDouble() / 1000,
-      2,
-    );
-
-    double theorique;
+    double credit;
     if (brutFictif >= 1800.0 && brutFictif < 3000.0) {
-      theorique = montantMax;
+      credit = montantMax;
     } else if (brutFictif >= 3000.0 && brutFictif <= 3600.0) {
-      theorique = (montantMax / 600) * (3600 - brutFictif);
-      theorique = _maths.roundUP(theorique, 2);
-      if (theorique > montantMax) theorique = montantMax;
+      credit = _maths.roundUP((montantMax / 600) * (3600 - brutFictif), 2);
+      if (credit > montantMax) credit = montantMax;
     } else {
       return 0.0;
     }
 
-    // Proratisation sur les heures réellement déclarées.
-    if (heures >= heuresTheoriques) return theorique;
-    return _maths.roundUP(theorique * heures / heuresTheoriques, 2);
-  }
-
-  /// Heures théoriques d'un mois complet à temps plein selon le calendrier
-  /// CCSS : jours ouvrés (lundi à vendredi, jours fériés légaux inclus) × 8.
-  int _heuresTheoriquesMois(DateTime date) {
-    final int annee = date.year;
-    final int mois = date.month;
-    final int nbJours = DateTime(annee, mois + 1, 0).day;
-    int ouvres = 0;
-    for (int j = 1; j <= nbJours; j++) {
-      final int js = DateTime(annee, mois, j).weekday;
-      if (js >= DateTime.monday && js <= DateTime.friday) ouvres++;
+    // Proratisation légale : le crédit obtenu sur le fictif est ramené aux
+    // heures effectivement rémunérées, arrondi au cent supérieur.
+    if (heures < heuresReference) {
+      credit = _maths.roundUP(credit * heures / heuresReference, 2);
     }
-    return ouvres * 8;
+
+    return credit;
   }
 
   // ── Crédit d'impôt CO2 salarié ────────────────────────────────────

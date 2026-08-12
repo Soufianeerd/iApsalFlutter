@@ -27,6 +27,37 @@ class LigneCotisation {
   /// Taux affiché en pourcentage.
   double get tauxPourcent => taux * 100;
 
+  /// Taux formaté pour l'affichage, **sans perte de précision**.
+  ///
+  /// L'écran de résultat et le PDF utilisaient `toStringAsFixed(2)`, qui
+  /// écrase le seul taux du barème comportant quatre décimales :
+  /// l'assurance accident modulée par le bonus-malus.
+  ///
+  /// | facteur | taux réel | ancien affichage | montant sur 5 000 € |
+  /// |---|---|---|---|
+  /// | 0,85 | 0,5525 % | « 0,55 % » | 27,62 € |
+  /// | 1,10 | 0,7150 % | « 0,71 % » | 35,75 € |
+  /// | 1,30 | 0,8450 % | « 0,84 % » | 42,25 € |
+  /// | 1,50 | 0,9750 % | « 0,97 % » | 48,75 € |
+  ///
+  /// Le calcul, lui, a toujours utilisé le taux exact : c'est bien
+  /// l'affichage qui mentait. Un lecteur vérifiant « 0,55 % × 5 000 =
+  /// 27,50 » ne retrouvait pas les 27,62 € imprimés et pouvait conclure à
+  /// une erreur de calcul.
+  ///
+  /// On formate donc sur quatre décimales, puis on retire les zéros
+  /// superflus en en gardant deux au minimum : 2,80 % reste « 2,80 »,
+  /// 0,5525 % devient « 0,5525 », 0,7150 % devient « 0,715 ».
+  String get tauxLibelle {
+    String s = tauxPourcent.toStringAsFixed(4);
+    final int point = s.indexOf('.');
+    if (point < 0) return s;
+    while (s.length - point - 1 > 2 && s.endsWith('0')) {
+      s = s.substring(0, s.length - 1);
+    }
+    return s;
+  }
+
   Map<String, dynamic> toJson() => {
     'libelle': libelle,
     'assiette': assiette,
@@ -165,6 +196,26 @@ class Salaire {
   /// Limitations rencontrées (période non couverte, cible impossible…).
   List<String> avertissements = [];
 
+  /// Mode d'exécution du moteur.
+  ///
+  /// **La valeur par défaut est `apsal`, et c'est un choix, pas une évidence.**
+  ///
+  /// Basculer par défaut en `legal` annulerait le CIC dans toutes les
+  /// simulations — 22 € par mois à 5 000 € de brut — et changerait donc
+  /// silencieusement tous les résultats de l'application livrée. On conserve
+  /// le comportement existant, mais il n'est plus tacite : toute simulation
+  /// appliquant une disposition non promulguée porte désormais un
+  /// avertissement, à l'écran comme dans le PDF.
+  ///
+  /// Pour rendre le moteur strict, il suffit de remplacer cette valeur par
+  /// `ModeMoteur.legal`. Un seul endroit.
+  ModeMoteur modeMoteur = ModeMoteur.apsal;
+
+  /// Vrai si le calcul a appliqué au moins une disposition non promulguée.
+  ///
+  /// Renseigné par le moteur, lu par l'écran de résultat et par le PDF.
+  bool dispositionNonPromulgueeAppliquee = false;
+
   Salaire();
 
   double totalBrut() => dBrut + dAvNat;
@@ -245,6 +296,7 @@ class Salaire {
     'facteurBonusMalus': facteurBonusMalus,
     'santeAuTravailApplicable': santeAuTravailApplicable,
     'typeTempsTravail': typeTempsTravail.name,
+    'modeMoteur': modeMoteur.name,
     'heuresContractuelles': heuresContractuelles,
     'moisComplet': moisComplet,
     'minimumCotisableApplicable': minimumCotisableApplicable,
@@ -319,6 +371,11 @@ class Salaire {
           lireBool('minimumCotisableApplicable', false);
       s.remunerationNonPeriodiquePresente =
           lireBool('remunerationNonPeriodiquePresente', false);
+      // Une sauvegarde antérieure à l'introduction des modes a été produite
+      // par un moteur qui appliquait le CIC : elle se relit donc en `apsal`.
+      s.modeMoteur = json['modeMoteur']?.toString() == 'legal'
+          ? ModeMoteur.legal
+          : ModeMoteur.apsal;
     } else {
       // Migration v1 → v2. La correspondance de l'ancien index « Bonus » est
       // PRÉSUMÉE : ce menu n'avait aucun effet sur le calcul d'origine.

@@ -1,4 +1,9 @@
 arb-dir: lib/l10n
 template-arb-file: app_fr.arb
 output-localization-file: app_localizations.dart
-synthetic-package: false
+
+# `synthetic-package: false` a ete retire : l'option n'a plus aucun effet et
+# Flutter emettait un avertissement a chaque `pub get`. Le comportement est
+# desormais celui par defaut — les fichiers generes sont ecrits a cote des
+# `.arb`, ce que le projet fait deja.
+# Voir http://flutter.dev/to/flutter-gen-deprecation

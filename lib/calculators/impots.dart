@@ -1,6 +1,15 @@
 import 'bareme_impot.dart';
+import 'cls_maths.dart';
 
 class Impots {
+  /// Arrondis réglementaires.
+  ///
+  /// Les deux règles de l'ACD — base au multiple inférieur de 5 €, retenue au
+  /// multiple inférieur de 0,10 € — étaient écrites en clair, six et trois
+  /// fois, au milieu du calcul du barème. Elles sont désormais nommées et
+  /// portées par `ClsMaths`, qui rassemble tous les arrondis du moteur.
+  final ClsMaths _maths = ClsMaths();
+
   int iAnnee = -1;
   double imposable = 0;
   int classe = -1;
@@ -46,16 +55,11 @@ class Impots {
     double txSolid = 1.04;
     double deducSolid = 0;
     
-    double mntentier1 = parimposable.floorToDouble();
-    double temp1 = ((mntentier1 + 5.0001) / 10).floorToDouble();
-    double temp2 = ((mntentier1 + 0.0001) / 10).floorToDouble();
-    double mntentier = 0;
-
-    if ((temp1 - temp2) > 0) {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10) + 5;
-    } else {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10);
-    }
+    // Regle ACD : la base est ramenee au multiple inferieur de 5 EUR avant
+    // application du bareme. L'ecriture d'origine testait le chiffre des
+    // unites par difference de deux divisions ; elle est desormais nommee et
+    // menee en entiers. Equivalence verifiee au centime de 0 a 100 000 EUR.
+    final double mntentier = _maths.planchierCinqEuros(parimposable);
 
     BaremeImpot monBareme = BaremeImpot();
     monBareme.classe = parclasse;
@@ -63,7 +67,7 @@ class Impots {
 
     if (monBareme.bareme2025()) {
       dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
       // prelevee. Regle etablie par confrontation au calculateur officiel
@@ -90,7 +94,7 @@ class Impots {
 
       double iTemp = (dImpot * txSolid) * 1000;
       dImpot = (iTemp / 1000) - deducSolid;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
     }
     return dImpot;
   }
@@ -100,16 +104,11 @@ class Impots {
     double txSolid = 1.04;
     double deducSolid = 0;
 
-    double mntentier1 = parimposable.floorToDouble();
-    double temp1 = ((mntentier1 + 5.0001) / 10).floorToDouble();
-    double temp2 = ((mntentier1 + 0.0001) / 10).floorToDouble();
-    double mntentier = 0;
-
-    if ((temp1 - temp2) > 0) {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10) + 5;
-    } else {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10);
-    }
+    // Regle ACD : la base est ramenee au multiple inferieur de 5 EUR avant
+    // application du bareme. L'ecriture d'origine testait le chiffre des
+    // unites par difference de deux divisions ; elle est desormais nommee et
+    // menee en entiers. Equivalence verifiee au centime de 0 a 100 000 EUR.
+    final double mntentier = _maths.planchierCinqEuros(parimposable);
 
     BaremeImpot monBareme = BaremeImpot();
     monBareme.classe = parclasse;
@@ -117,7 +116,7 @@ class Impots {
 
     if (monBareme.bareme2024()) {
       dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
       // prelevee. Regle etablie par confrontation au calculateur officiel
@@ -144,7 +143,7 @@ class Impots {
 
       double iTemp = (dImpot * txSolid) * 1000;
       dImpot = (iTemp / 1000) - deducSolid;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
     }
     return dImpot;
   }
@@ -154,16 +153,11 @@ class Impots {
     double txSolid = 1.04;
     double deducSolid = 0;
 
-    double mntentier1 = parimposable.floorToDouble();
-    double temp1 = ((mntentier1 + 5.0001) / 10).floorToDouble();
-    double temp2 = ((mntentier1 + 0.0001) / 10).floorToDouble();
-    double mntentier = 0;
-
-    if ((temp1 - temp2) > 0) {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10) + 5;
-    } else {
-      mntentier = ((mntentier1 / 10).floorToDouble() * 10);
-    }
+    // Regle ACD : la base est ramenee au multiple inferieur de 5 EUR avant
+    // application du bareme. L'ecriture d'origine testait le chiffre des
+    // unites par difference de deux divisions ; elle est desormais nommee et
+    // menee en entiers. Equivalence verifiee au centime de 0 a 100 000 EUR.
+    final double mntentier = _maths.planchierCinqEuros(parimposable);
 
     BaremeImpot monBareme = BaremeImpot();
     monBareme.classe = parclasse;
@@ -171,7 +165,7 @@ class Impots {
 
     if (monBareme.bareme2017()) {
       dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
       // prelevee. Regle etablie par confrontation au calculateur officiel
@@ -198,7 +192,7 @@ class Impots {
 
       double iTemp = (dImpot * txSolid) * 1000;
       dImpot = (iTemp / 1000) - deducSolid;
-      dImpot = ((dImpot * 10) + 0.0001).floorToDouble() / 10;
+      dImpot = _maths.planchierDixCentimes(dImpot);
     }
     return dImpot;
   }

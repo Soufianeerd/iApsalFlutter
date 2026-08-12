@@ -126,10 +126,14 @@ class _ResultatPageState extends State<ResultatPage> {
     final l10n = AppLocalizations.of(context)!;
     // La construction du document vit dans PdfSimulationService afin que les
     // tests exercent exactement le meme code que cet ecran.
+    // La langue courante détermine la police embarquée : sans elle, un
+    // document en russe ou en arabe se génère sans erreur et sort illisible.
+    final codeLangue = Localizations.localeOf(context).languageCode;
     final octets = await const PdfSimulationService().genererOctets(
       salaire: _sal,
       lib: lib,
       libellePartsPatronales: l10n.employerParts,
+      codeLangue: codeLangue,
     );
     await Printing.sharePdf(
       bytes: Uint8List.fromList(octets),
@@ -213,6 +217,40 @@ class _ResultatPageState extends State<ResultatPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Force juridique — affiché avant les chiffres, pas après.
+                //
+                // Un avertissement placé en bas d'écran n'est pas lu. Celui-ci
+                // conditionne la lecture de tout ce qui suit : le résultat
+                // contient un crédit fondé sur un texte non promulgué.
+                if (_sal.dispositionNonPromulgueeAppliquee)
+                  Container(
+                    key: const Key('avertissementCicProjet'),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.shade50,
+                      border: Border.all(color: Colors.orange.shade700),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.gavel,
+                            size: 18, color: Colors.orange.shade900),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            CalculSalaire.avertissementCicProjet,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.orange.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
                 _buildLigne("Brut :", _sal.dBrut),
                 _buildLigne("${lib.avantageNature} :", _sal.dAvNat),
                 _buildLigne(
@@ -268,9 +306,13 @@ class _ResultatPageState extends State<ResultatPage> {
                   _buildLigne("CIE :", _sal.dCIE, indent: true),
                 if (_sal.dCIM > 0)
                   _buildLigne("CIM :", _sal.dCIM, indent: true),
-                if (_sal.iAnnee >= 2024)
-                  _buildLigne("CI-CO2 :", _sal.dCICO2, indent: true)
-                else if (_sal.dCIC > 0)
+                // CI-CO2 et CIC étaient exclusifs : à partir de 2024 seul le
+                // CI-CO2 apparaissait, et le CIC — pourtant ajouté au net —
+                // restait invisible. Le détail ne permettait donc pas de
+                // retrouver le net affiché.
+                if (_sal.dCICO2 > 0)
+                  _buildLigne("CI-CO2 :", _sal.dCICO2, indent: true),
+                if (_sal.dCIC > 0)
                   _buildLigne("CIC :", _sal.dCIC, indent: true),
 
                 const SizedBox(height: 10),
@@ -305,7 +347,7 @@ class _ResultatPageState extends State<ResultatPage> {
                 for (final ligne in _sal.lignes
                     .where((l) => l.nature == NatureCotisation.patronale))
                   _buildLigne(
-                    "${ligne.libelle} (${ligne.tauxPourcent.toStringAsFixed(2)} %) :",
+                    "${ligne.libelle} (${ligne.tauxLibelle} %) :",
                     ligne.montant,
                     indent: true,
                   ),

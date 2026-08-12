@@ -7,6 +7,34 @@
 ///  * ACD, CIS / CI-CO2 2026 et exemples de calcul du CISSM
 library;
 
+/// Force juridique d'une disposition à une date donnée.
+///
+/// Une application de paie ne peut pas traiter de la même façon un texte
+/// promulgué et un texte encore en discussion. Verser un crédit d'impôt sur
+/// une base non définitive engage celui qui s'en sert.
+enum StatutDisposition {
+  /// Texte publié au Mémorial et en vigueur.
+  promulgue,
+
+  /// Projet ou proposition de loi. **Non applicable en mode `legal`.**
+  projet,
+
+  /// Aucune disposition pour la période.
+  absent,
+}
+
+/// Mode d'exécution du moteur.
+enum ModeMoteur {
+  /// N'applique que les dispositions promulguées. À utiliser dès qu'un
+  /// résultat doit pouvoir être opposé.
+  legal,
+
+  /// Reproduit le comportement de l'application Apsal publiée, y compris les
+  /// dispositions encore à l'état de projet. Chaque simulation concernée
+  /// porte alors un avertissement explicite.
+  apsal,
+}
+
 /// Facteurs bonus-malus de l'assurance accident (AAA, RGD du 08/02/2016).
 class FacteurBonusMalus {
   static const List<double> valeurs = [0.85, 1.00, 1.10, 1.30, 1.50];
@@ -73,6 +101,28 @@ class ParametresPaie {
   final double cissmMontantMax;
   final int millesimeCredits;
 
+  /// Force juridique du crédit d'impôt conjoncturel (CIC) pour la période.
+  ///
+  /// **Volontairement uniforme, et volontairement `projet`.**
+  ///
+  /// Le moteur applique aujourd'hui le CIC à *toutes* les périodes, sans
+  /// condition d'année : c'est le comportement du binaire iOS distribué, que
+  /// la migration reproduit. Le fichier `CalculSalaire.swift` fourni, lui, le
+  /// limitait à 2023.
+  ///
+  /// Les formules appliquées sont celles du **projet de loi n° 8775**
+  /// (Resilienzpak 2026), dont l'application prévue court du 01/06/2026 au
+  /// 31/12/2026. Au 11 août 2026 le dossier est toujours « en commission » à
+  /// la Chambre des Députés : **le texte n'est pas promulgué.**
+  ///
+  /// Établir le statut réel période par période — le CIC de 2023 était-il
+  /// promulgué ? sous quelle forme ? — demande une source que je n'ai pas
+  /// consultée. Plutôt que de l'inventer, on retient `projet` partout : c'est
+  /// la valeur la plus prudente, et elle laisse le comportement actuel
+  /// inchangé en mode `apsal`. Voir le point Z7 de
+  /// `SPEC_MOTEUR_PAIE_LUXEMBOURG.md`.
+  final StatutDisposition cicStatut;
+
   const ParametresPaie({
     required this.dateDebut,
     required this.dateFin,
@@ -97,10 +147,50 @@ class ParametresPaie {
     required this.baremeFiscal,
     required this.cissmMontantMax,
     required this.millesimeCredits,
+    this.cicStatut = StatutDisposition.projet,
+    this.abattementDependancePublie,
   });
 
-  /// Abattement mensuel complet de l'assurance dépendance = SSM / 4.
-  double get abattementDependanceComplet => salaireSocialMinimum / 4.0;
+  /// Abattement mensuel complet de l'assurance dépendance.
+  ///
+  /// Si le CCSS publie la valeur pour la période, **c'est elle qui fait foi**
+  /// ([abattementDependancePublie]). À défaut, on retient le quart du salaire
+  /// social minimum, arrondi au centime en arithmétique entière.
+  ///
+  /// La distinction n'est pas cosmétique. Le code se contentait de
+  /// `salaireSocialMinimum / 4.0`, ce qui donne 692,8325 € pour juin 2026 et
+  /// tombe sur les 692,83 € publiés une fois arrondi — **par coïncidence
+  /// arithmétique, pas par construction**. Le jour où le CCSS publierait une
+  /// valeur qui n'est pas exactement le quart arrondi, le moteur aurait
+  /// divergé en silence.
+  double get abattementDependanceComplet {
+    final double? publie = abattementDependancePublie;
+    if (publie != null) return publie;
+
+    // SSM / 4 arrondi au centime, sans virgule flottante :
+    // ssmCents / 4 = ssmCents × 25 / 100, arrondi commercial.
+    final int ssmCents = (salaireSocialMinimum * 100).round();
+    return ((ssmCents * 25 + 50) ~/ 100) / 100;
+  }
+
+  /// Abattement dépendance publié par le CCSS pour la période, si connu.
+  ///
+  /// `null` signifie « valeur non consultée », **pas** « valeur absente ».
+  /// Le repli sur le quart du SSM est alors une reconstitution, pas une
+  /// citation. Voir le point Z8 de `SPEC_MOTEUR_PAIE_LUXEMBOURG.md`.
+  final double? abattementDependancePublie;
+
+  /// Vrai si la valeur publiée coïncide avec le quart du SSM arrondi.
+  ///
+  /// Sert de garde-fou : une divergence signale soit une erreur de saisie,
+  /// soit un changement de méthode du CCSS. Dans les deux cas il faut le
+  /// savoir, et le savoir par un test plutôt que par une réclamation.
+  bool get abattementConcordeAvecQuartSSM {
+    final int ssmCents = (salaireSocialMinimum * 100).round();
+    final int quart = (ssmCents * 25 + 50) ~/ 100;
+    final int retenu = (abattementDependanceComplet * 100).round();
+    return quart == retenu;
+  }
 
   /// Retourne `null` si la classe n'existe pas : aucun repli silencieux.
   double? tauxMutualite(int classe) {
@@ -163,8 +253,16 @@ class ReferentielParametres {
       tauxMutualite4: 0.0266,
       tauxSanteTravail: 0.0014,
       baremeFiscal: 'bareme2025',
+      // 81 EUR : art. 139quater LIR, texte coordonne en vigueur au
+      // 01/01/2026. L'application iOS applique encore 70 (montant de
+      // l'annee d'imposition 2024) — ecart volontairement non reproduit.
       cissmMontantMax: 81.0,
       millesimeCredits: 2026,
+      // Valeur publiee par le CCSS pour la periode, « Assiettes de
+      // cotisation ». Le quart du SSM arrondi donne la meme chose
+      // (2 771,33 / 4 = 692,8325 -> 692,83) : la concordance est verifiee
+      // par le test AB2, elle n'est plus supposee.
+      abattementDependancePublie: 692.83,
     ),
     ParametresPaie(
       dateDebut: DateTime(2026,1,1),
@@ -188,6 +286,9 @@ class ReferentielParametres {
       tauxMutualite4: 0.0266,
       tauxSanteTravail: 0.0014,
       baremeFiscal: 'bareme2025',
+      // 81 EUR : art. 139quater LIR, texte coordonne en vigueur au
+      // 01/01/2026. L'application iOS applique encore 70 (montant de
+      // l'annee d'imposition 2024) — ecart volontairement non reproduit.
       cissmMontantMax: 81.0,
       millesimeCredits: 2026,
     ),
@@ -213,6 +314,9 @@ class ReferentielParametres {
       tauxMutualite4: 0.0264,
       tauxSanteTravail: 0.0014,
       baremeFiscal: 'bareme2025',
+      // 81 EUR : art. 139quater LIR, texte coordonne en vigueur au
+      // 01/01/2026. L'application iOS applique encore 70 (montant de
+      // l'annee d'imposition 2024) — ecart volontairement non reproduit.
       cissmMontantMax: 81.0,
       millesimeCredits: 2025,
     ),
@@ -238,6 +342,9 @@ class ReferentielParametres {
       tauxMutualite4: 0.0264,
       tauxSanteTravail: 0.0014,
       baremeFiscal: 'bareme2025',
+      // 81 EUR : art. 139quater LIR, texte coordonne en vigueur au
+      // 01/01/2026. L'application iOS applique encore 70 (montant de
+      // l'annee d'imposition 2024) — ecart volontairement non reproduit.
       cissmMontantMax: 81.0,
       millesimeCredits: 2025,
     ),
