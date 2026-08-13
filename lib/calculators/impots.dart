@@ -33,8 +33,8 @@ class Impots {
     final String bareme = baremeFiscal.isNotEmpty
         ? baremeFiscal
         : (iAnnee >= 2025
-            ? 'bareme2025'
-            : (iAnnee == 2024 ? 'bareme2024' : 'bareme2017'));
+              ? 'bareme2025'
+              : (iAnnee == 2024 ? 'bareme2024' : 'bareme2017'));
 
     switch (bareme) {
       case 'bareme2025':
@@ -54,7 +54,7 @@ class Impots {
     double dImpot = 0;
     double txSolid = 1.04;
     double deducSolid = 0;
-    
+
     // Regle ACD : la base est ramenee au multiple inferieur de 5 EUR avant
     // application du bareme. L'ecriture d'origine testait le chiffre des
     // unites par difference de deux divisions ; elle est desormais nommee et
@@ -66,7 +66,8 @@ class Impots {
     monBareme.mntimposable = mntentier;
 
     if (monBareme.bareme2025()) {
-      dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
+      dImpot =
+          ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
       dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
@@ -79,13 +80,22 @@ class Impots {
 
       switch (parclasse) {
         case 100:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 77.65; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 77.65;
+          }
           break;
         case 200:
-          if (mntentier > 25085) { txSolid = 1.09; deducSolid = 155.30; }
+          if (mntentier > 25085) {
+            txSolid = 1.09;
+            deducSolid = 155.30;
+          }
           break;
         case 300:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 73.78; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 73.78;
+          }
           break;
         default:
           txSolid = 1.07;
@@ -115,7 +125,8 @@ class Impots {
     monBareme.mntimposable = mntentier;
 
     if (monBareme.bareme2024()) {
-      dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
+      dImpot =
+          ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
       dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
@@ -128,13 +139,22 @@ class Impots {
 
       switch (parclasse) {
         case 100:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 79.014; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 79.014;
+          }
           break;
         case 200:
-          if (mntentier > 25085) { txSolid = 1.09; deducSolid = 158.028; }
+          if (mntentier > 25085) {
+            txSolid = 1.09;
+            deducSolid = 158.028;
+          }
           break;
         case 300:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 77.724; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 77.724;
+          }
           break;
         default:
           txSolid = 1.07;
@@ -164,7 +184,8 @@ class Impots {
     monBareme.mntimposable = mntentier;
 
     if (monBareme.bareme2017()) {
-      dImpot = ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
+      dImpot =
+          ((mntentier * monBareme.pourcentage) / 100) - monBareme.mntdeductible;
       dImpot = _maths.planchierDixCentimes(dImpot);
 
       // Seuil de non-perception : en deca de 1,00 EUR la retenue n'est pas
@@ -177,13 +198,22 @@ class Impots {
 
       switch (parclasse) {
         case 100:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 81.010; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 81.010;
+          }
           break;
         case 200:
-          if (mntentier > 25085) { txSolid = 1.09; deducSolid = 162.022; }
+          if (mntentier > 25085) {
+            txSolid = 1.09;
+            deducSolid = 162.022;
+          }
           break;
         case 300:
-          if (mntentier > 12585) { txSolid = 1.09; deducSolid = 79.832; }
+          if (mntentier > 12585) {
+            txSolid = 1.09;
+            deducSolid = 79.832;
+          }
           break;
         default:
           txSolid = 1.07;

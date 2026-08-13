@@ -29,7 +29,10 @@ Widget enveloppe(Widget enfant, {Locale locale = const Locale('fr')}) {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: const [
-      Locale('fr'), Locale('en'), Locale('de'), Locale('lb'),
+      Locale('fr'),
+      Locale('en'),
+      Locale('de'),
+      Locale('lb'),
     ],
     home: MediaQuery(
       data: const MediaQueryData(size: Size(1200, 4000)),
@@ -56,8 +59,12 @@ Salaire salaireCalcule({DateTime? date, int mutualite = 1, double avNat = 0}) {
 }
 
 Future<void> defileVers(WidgetTester t, Finder cible) async {
-  await t.scrollUntilVisible(cible, 250,
-      scrollable: find.byType(Scrollable).first, maxScrolls: 60);
+  await t.scrollUntilVisible(
+    cible,
+    250,
+    scrollable: find.byType(Scrollable).first,
+    maxScrolls: 60,
+  );
   await t.pumpAndSettle();
 }
 
@@ -67,8 +74,12 @@ void main() {
   group('W1. Écrans de saisie', () {
     Future<void> versBouton(WidgetTester t) async {
       final bouton = find.byKey(const Key('boutonCalculer'));
-      await t.scrollUntilVisible(bouton, 300,
-          scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+      await t.scrollUntilVisible(
+        bouton,
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
       await t.pumpAndSettle();
     }
 
@@ -95,28 +106,42 @@ void main() {
       await t.pumpAndSettle();
       final maintenant = DateTime.now();
       final attendue = ReferentielParametres.pourAnneeMois(
-          maintenant.year, maintenant.month);
-      expect(attendue, isNotNull,
-          reason: 'la date du jour doit être couverte par le référentiel');
-      expect(find.textContaining(attendue!.libellePeriode, skipOffstage: false),
-          findsWidgets);
-      expect(find.textContaining('${maintenant.year}', skipOffstage: false),
-          findsWidgets);
+        maintenant.year,
+        maintenant.month,
+      );
+      expect(
+        attendue,
+        isNotNull,
+        reason: 'la date du jour doit être couverte par le référentiel',
+      );
+      expect(
+        find.textContaining(attendue!.libellePeriode, skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('${maintenant.year}', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('les cinq facteurs bonus-malus sont proposés', (t) async {
       await t.pumpWidget(enveloppe(const BrutNetPage()));
       await t.pumpAndSettle();
       final liste = find.byType(DropdownButtonFormField<double>);
-      await t.scrollUntilVisible(liste, 300,
-          scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+      await t.scrollUntilVisible(
+        liste,
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
       await t.pumpAndSettle();
       expect(liste, findsOneWidget);
       expect(FacteurBonusMalus.valeurs.length, 5);
     });
 
-    testWidgets('les champs métier sont accessibles à l\'utilisateur',
-        (t) async {
+    testWidgets('les champs métier sont accessibles à l\'utilisateur', (
+      t,
+    ) async {
       await t.pumpWidget(enveloppe(const BrutNetPage()));
       await t.pumpAndSettle();
       for (final cle in [
@@ -127,29 +152,20 @@ void main() {
         'interrupteurNouvelAffilie',
       ]) {
         final f = find.byKey(Key(cle));
-        await t.scrollUntilVisible(f, 300,
-            scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+        await t.scrollUntilVisible(
+          f,
+          300,
+          scrollable: find.byType(Scrollable).first,
+          maxScrolls: 80,
+        );
         await t.pumpAndSettle();
         expect(f, findsOneWidget, reason: 'contrôle manquant : $cle');
       }
     });
 
-    testWidgets('temps partiel : les heures contractuelles apparaissent',
-        (t) async {
-      await t.pumpWidget(enveloppe(const BrutNetPage()));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('champHeuresContractuelles')), findsNothing);
-      final choix = find.byKey(const Key('choixTempsTravail'));
-      await t.scrollUntilVisible(choix, 300,
-          scrollable: find.byType(Scrollable).first, maxScrolls: 80);
-      await t.pumpAndSettle();
-      await t.tap(find.text('Temps partiel'));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('champHeuresContractuelles')), findsOneWidget);
-    });
-
-    testWidgets('champ montant vide : message d\'erreur, aucun calcul',
-        (t) async {
+    testWidgets('champ montant vide : message d\'erreur, aucun calcul', (
+      t,
+    ) async {
       await t.pumpWidget(enveloppe(const BrutNetPage()));
       await t.pumpAndSettle();
       await versBouton(t);
@@ -164,8 +180,12 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('champMontant')), '3000');
       final inter = find.byKey(const Key('interrupteurMoisComplet'));
-      await t.scrollUntilVisible(inter, 300,
-          scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+      await t.scrollUntilVisible(
+        inter,
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
       await t.pumpAndSettle();
       await t.tap(inter);
       await t.pumpAndSettle();
@@ -182,8 +202,12 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('champMontant')), '3000');
       final inter = find.byKey(const Key('interrupteurRevenuNonPeriodique'));
-      await t.scrollUntilVisible(inter, 300,
-          scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+      await t.scrollUntilVisible(
+        inter,
+        300,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 80,
+      );
       await t.pumpAndSettle();
       await t.tap(inter);
       await t.pumpAndSettle();
@@ -210,7 +234,8 @@ void main() {
       await t.pumpWidget(enveloppe(const HomePage()));
       await t.pumpAndSettle();
       final barre = t.widget<BottomNavigationBar>(
-          find.byType(BottomNavigationBar));
+        find.byType(BottomNavigationBar),
+      );
       expect(barre.items.length, 5);
     });
   });
@@ -220,16 +245,28 @@ void main() {
       final s = salaireCalcule();
       await t.pumpWidget(enveloppe(ResultatPage(salaire: s, titre: 'Test')));
       await t.pumpAndSettle();
-      expect(find.textContaining('Cotisations salariales', skipOffstage: false), findsWidgets);
-      expect(find.textContaining('Cotisations patronales', skipOffstage: false), findsWidgets);
-      expect(find.textContaining('Coût employeur', skipOffstage: false), findsWidgets);
+      expect(
+        find.textContaining('Cotisations salariales', skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('Cotisations patronales', skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('Coût employeur', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('affiche la période réglementaire', (t) async {
       final s = salaireCalcule();
       await t.pumpWidget(enveloppe(ResultatPage(salaire: s, titre: 'Test')));
       await t.pumpAndSettle();
-      expect(find.textContaining('01/06/2026', skipOffstage: false), findsWidgets);
+      expect(
+        find.textContaining('01/06/2026', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('affiche les six lignes patronales avec leur taux', (t) async {
@@ -240,15 +277,24 @@ void main() {
       );
       await t.pumpWidget(enveloppe(ResultatPage(salaire: s, titre: 'Test')));
       await t.pumpAndSettle();
-      expect(find.textContaining('Mutualité', skipOffstage: false), findsWidgets);
-      expect(find.textContaining('accident', skipOffstage: false), findsWidgets);
+      expect(
+        find.textContaining('Mutualité', skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining('accident', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('affiche la mention de périmètre', (t) async {
       final s = salaireCalcule();
       await t.pumpWidget(enveloppe(ResultatPage(salaire: s, titre: 'Test')));
       await t.pumpAndSettle();
-      expect(find.textContaining('mensuelle ordinaire', skipOffstage: false), findsWidgets);
+      expect(
+        find.textContaining('mensuelle ordinaire', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('le curseur est présent', (t) async {
@@ -268,35 +314,46 @@ void main() {
     ]) {
       testWidgets('locale ${cas[0]} : libellés traduits', (t) async {
         final s = salaireCalcule();
-        await t.pumpWidget(enveloppe(
-          ResultatPage(salaire: s, titre: 'Test'),
-          locale: Locale(cas[0]),
-        ));
+        await t.pumpWidget(
+          enveloppe(
+            ResultatPage(salaire: s, titre: 'Test'),
+            locale: Locale(cas[0]),
+          ),
+        );
         await t.pumpAndSettle();
-        expect(find.textContaining(cas[1], skipOffstage: false), findsWidgets,
-            reason: 'locale ${cas[0]}');
+        expect(
+          find.textContaining(cas[1], skipOffstage: false),
+          findsWidgets,
+          reason: 'locale ${cas[0]}',
+        );
       });
     }
 
     testWidgets('locale non déclarée (it) : repli sur le français', (t) async {
       final s = salaireCalcule();
-      await t.pumpWidget(enveloppe(
-        ResultatPage(salaire: s, titre: 'Test'),
-        locale: const Locale('it'),
-      ));
+      await t.pumpWidget(
+        enveloppe(
+          ResultatPage(salaire: s, titre: 'Test'),
+          locale: const Locale('it'),
+        ),
+      );
       await t.pumpAndSettle();
       // 'it' n'est plus déclarée : Flutter retombe sur la première locale
       // supportée, le français.
-      expect(find.textContaining('Cotisations patronales', skipOffstage: false),
-          findsWidgets);
+      expect(
+        find.textContaining('Cotisations patronales', skipOffstage: false),
+        findsWidgets,
+      );
     });
 
     testWidgets('locale non déclarée : aucune exception', (t) async {
       final s = salaireCalcule();
-      await t.pumpWidget(enveloppe(
-        ResultatPage(salaire: s, titre: 'Test'),
-        locale: const Locale('ar'),
-      ));
+      await t.pumpWidget(
+        enveloppe(
+          ResultatPage(salaire: s, titre: 'Test'),
+          locale: const Locale('ar'),
+        ),
+      );
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
     });
@@ -325,8 +382,13 @@ void main() {
         'historique_salaires': [
           jsonEncode(bon.toJson()),
           '{ ceci n est pas du JSON',
-          jsonEncode({'titreSauvegarde': 'v1 ancienne', 'iAnnee': 2025,
-                      'iMois': 6, 'dBrut': 2500.0, 'iBonus': 2}),
+          jsonEncode({
+            'titreSauvegarde': 'v1 ancienne',
+            'iAnnee': 2025,
+            'iMois': 6,
+            'dBrut': 2500.0,
+            'iBonus': 2,
+          }),
         ],
       });
       await t.pumpWidget(enveloppe(const HistoriquePage()));
@@ -374,11 +436,13 @@ void main() {
   // ═══════════════════════════════════════════════════════════════════
   group('W7. Horloge injectable — date par défaut', () {
     Future<void> ouvrir(WidgetTester tester, DateTime instant) async {
-      await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: BrutNetPage(horloge: horlogeFigee(instant)),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BrutNetPage(horloge: horlogeFigee(instant)),
+        ),
+      );
       await tester.pumpAndSettle();
     }
 
@@ -390,41 +454,59 @@ void main() {
       DateTime(2027, 1, 1),
     ]) {
       testWidgets(
-          'W7 — ${cas.day}/${cas.month}/${cas.year} : mois et année par défaut',
-          (tester) async {
-        await ouvrir(tester, cas);
-        final mois = tester.widget<DropdownButton<int>>(
-            find.byKey(const Key('choixMois')));
-        expect(mois.value, cas.month,
-            reason: 'mois attendu ${cas.month} au ${cas.day}/${cas.month}');
-        // Toute valeur affichée doit exister dans la liste : c'est ce
-        // contrôle qui a révélé le plantage du sélecteur.
-        expect(
-          mois.items!.where((e) => e.value == mois.value).length,
-          1,
-          reason: 'la valeur affichée doit exister exactement une fois',
-        );
-      });
+        'W7 — ${cas.day}/${cas.month}/${cas.year} : mois et année par défaut',
+        (tester) async {
+          await ouvrir(tester, cas);
+          final mois = tester.widget<DropdownButton<int>>(
+            find.byKey(const Key('choixMois')),
+          );
+          expect(
+            mois.value,
+            cas.month,
+            reason: 'mois attendu ${cas.month} au ${cas.day}/${cas.month}',
+          );
+          // Toute valeur affichée doit exister dans la liste : c'est ce
+          // contrôle qui a révélé le plantage du sélecteur.
+          expect(
+            mois.items!.where((e) => e.value == mois.value).length,
+            1,
+            reason: 'la valeur affichée doit exister exactement une fois',
+          );
+        },
+      );
     }
 
     testWidgets('W7 — les 12 mois sont proposés', (tester) async {
       await ouvrir(tester, DateTime(2026, 8, 2));
       final mois = tester.widget<DropdownButton<int>>(
-          find.byKey(const Key('choixMois')));
-      expect(mois.items!.map((e) => e.value).toList(),
-          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+        find.byKey(const Key('choixMois')),
+      );
+      expect(mois.items!.map((e) => e.value).toList(), [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+      ]);
     });
   });
 
   // ═══════════════════════════════════════════════════════════════════
   group('W8. Coût employeur — désambiguïsation explicite', () {
-    testWidgets('W8 — la définition du coût employeur est affichée',
-        (t) async {
+    testWidgets('W8 — la définition du coût employeur est affichée', (t) async {
       final s = salaireCalcule();
       await t.pumpWidget(enveloppe(ResultatPage(salaire: s, titre: 'Test')));
       await t.pumpAndSettle();
       final def = t.widget<Text>(
-          find.byKey(const Key('definitionCoutEmployeur'), skipOffstage: false));
+        find.byKey(const Key('definitionCoutEmployeur'), skipOffstage: false),
+      );
       expect(def.data, contains('cotisations patronales'));
       expect(def.data, contains('brut'));
     });
@@ -434,29 +516,53 @@ void main() {
       // Cles distinctes : sans elles, Flutter reutilise l'etat de la page
       // precedente et le second pumpWidget ne reconstruit rien.
       final sans = salaireCalcule();
-      await t.pumpWidget(enveloppe(ResultatPage(
-          key: const ValueKey('sansAvNat'), salaire: sans, titre: 'Test')));
+      await t.pumpWidget(
+        enveloppe(
+          ResultatPage(
+            key: const ValueKey('sansAvNat'),
+            salaire: sans,
+            titre: 'Test',
+          ),
+        ),
+      );
       await t.pumpAndSettle();
-      expect(find.byKey(const Key('definitionValeurTotale'),
-          skipOffstage: false), findsNothing);
+      expect(
+        find.byKey(const Key('definitionValeurTotale'), skipOffstage: false),
+        findsNothing,
+      );
 
       final avec = salaireCalcule(avNat: 200);
-      await t.pumpWidget(enveloppe(ResultatPage(
-          key: const ValueKey('avecAvNat'), salaire: avec, titre: 'Test')));
+      await t.pumpWidget(
+        enveloppe(
+          ResultatPage(
+            key: const ValueKey('avecAvNat'),
+            salaire: avec,
+            titre: 'Test',
+          ),
+        ),
+      );
       await t.pumpAndSettle();
-      expect(find.byKey(const Key('definitionValeurTotale'),
-          skipOffstage: false), findsOneWidget);
+      expect(
+        find.byKey(const Key('definitionValeurTotale'), skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     test('W8 — les deux notions sont numériquement distinctes', () {
       final s = salaireCalcule(avNat: 200);
-      expect(s.coutEmployeur(),
-          closeTo(s.dBrut + s.cotisationsPatronales(), 0.005));
-      expect(s.valeurTotaleRemuneration(),
-          closeTo(s.dBrut + s.dAvNat + s.cotisationsPatronales(), 0.005));
+      expect(
+        s.coutEmployeur(),
+        closeTo(s.dBrut + s.cotisationsPatronales(), 0.005),
+      );
+      expect(
+        s.valeurTotaleRemuneration(),
+        closeTo(s.dBrut + s.dAvNat + s.cotisationsPatronales(), 0.005),
+      );
       // L'avantage en nature ne doit pas gonfler le décaissement.
-      expect(s.valeurTotaleRemuneration() - s.coutEmployeur(),
-          closeTo(s.dAvNat, 0.005));
+      expect(
+        s.valeurTotaleRemuneration() - s.coutEmployeur(),
+        closeTo(s.dAvNat, 0.005),
+      );
     });
 
     test('W8 — les quatre locales portent les deux définitions', () {
@@ -464,8 +570,11 @@ void main() {
         final l = LibellesResultat.pourLangue(code);
         expect(l.definitionCoutEmployeur, isNotEmpty, reason: code);
         expect(l.definitionValeurTotale, isNotEmpty, reason: code);
-        expect(l.definitionCoutEmployeur,
-            isNot(l.definitionValeurTotale), reason: code);
+        expect(
+          l.definitionCoutEmployeur,
+          isNot(l.definitionValeurTotale),
+          reason: code,
+        );
       }
     });
   });
@@ -475,16 +584,21 @@ void main() {
     /// [cle] force la reconstruction complète : sans elle, Flutter réutilise
     /// l'état de la page précédente et la pile de navigation reste en place.
     Future<void> ouvrirBrutNet(WidgetTester t, {String cle = 'bn'}) async {
-      await t.pumpWidget(enveloppe(BrutNetPage(
-        key: ValueKey(cle),
-        horloge: horlogeFigee(DateTime(2026, 8, 2)),
-      )));
+      await t.pumpWidget(
+        enveloppe(
+          BrutNetPage(
+            key: ValueKey(cle),
+            horloge: horlogeFigee(DateTime(2026, 8, 2)),
+          ),
+        ),
+      );
       await t.pumpAndSettle();
     }
 
     Future<void> ouvrirNetBrut(WidgetTester t) async {
-      await t.pumpWidget(enveloppe(
-          NetBrutPage(horloge: horlogeFigee(DateTime(2026, 8, 2)))));
+      await t.pumpWidget(
+        enveloppe(NetBrutPage(horloge: horlogeFigee(DateTime(2026, 8, 2)))),
+      );
       await t.pumpAndSettle();
     }
 
@@ -492,7 +606,8 @@ void main() {
     String libelleDe(WidgetTester t, int valeur) {
       final item = t
           .widgetList<DropdownMenuItem<int>>(
-              find.byType(DropdownMenuItem<int>, skipOffstage: false))
+            find.byType(DropdownMenuItem<int>, skipOffstage: false),
+          )
           .firstWhere((w) => w.value == valeur);
       return (item.child as Text).data!;
     }
@@ -510,42 +625,58 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    testWidgets('W9 — les quatre entrées sont proposées, comme en Swift',
-        (t) async {
+    testWidgets('W9 — les quatre entrées sont proposées, comme en Swift', (
+      t,
+    ) async {
       await ouvrirBrutNet(t);
       final valeurs = t
           .widgetList<DropdownMenuItem<int>>(
-              find.byType(DropdownMenuItem<int>, skipOffstage: false))
+            find.byType(DropdownMenuItem<int>, skipOffstage: false),
+          )
           .map((w) => w.value)
           .toSet();
       expect(valeurs, containsAll([100, 200, 300]));
-      expect(valeurs, contains(BrutNetPage.classeAssimile),
-          reason: 'l\'entrée « Assimilé » du menu Swift doit exister');
+      expect(
+        valeurs,
+        contains(BrutNetPage.classeAssimile),
+        reason: 'l\'entrée « Assimilé » du menu Swift doit exister',
+      );
     });
 
-    testWidgets('W9 — « Assimilé » active le taux manuel et prend le focus',
-        (t) async {
+    testWidgets('W9 — « Assimilé » active le taux manuel et prend le focus', (
+      t,
+    ) async {
       await ouvrirBrutNet(t);
       await defileVers(t, find.byKey(const Key('champTauxManuel')));
       // Avant : le taux manuel est inactif.
       expect(
-        t.widget<TextFormField>(find.byKey(const Key('champTauxManuel'))).enabled,
+        t
+            .widget<TextFormField>(find.byKey(const Key('champTauxManuel')))
+            .enabled,
         isFalse,
       );
       await choisir(t, BrutNetPage.classeAssimile);
       expect(
-        t.widget<TextFormField>(find.byKey(const Key('champTauxManuel'))).enabled,
+        t
+            .widget<TextFormField>(find.byKey(const Key('champTauxManuel')))
+            .enabled,
         isTrue,
         reason: 'le champ de taux manuel doit être activé',
       );
       // Le focus est porté par l'EditableText sous-jacent.
-      final editable = t.widget<EditableText>(find.descendant(
-        of: find.byKey(const Key('champTauxManuel')),
-        matching: find.byType(EditableText),
-      ));
-      expect(editable.focusNode.hasFocus, isTrue,
-          reason: 'le focus doit être placé sur le champ, comme '
-              'becomeFirstResponder() en Swift');
+      final editable = t.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('champTauxManuel')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(
+        editable.focusNode.hasFocus,
+        isTrue,
+        reason:
+            'le focus doit être placé sur le champ, comme '
+            'becomeFirstResponder() en Swift',
+      );
     });
 
     testWidgets('W9 — aucun calcul avec un taux manuel vide', (t) async {
@@ -573,8 +704,9 @@ void main() {
       expect(find.byType(ResultatPage), findsNothing);
     });
 
-    testWidgets('W9 — les classes 1, 1a et 2 continuent de fonctionner',
-        (t) async {
+    testWidgets('W9 — les classes 1, 1a et 2 continuent de fonctionner', (
+      t,
+    ) async {
       await ouvrirBrutNet(t, cle: 'classes');
       await defileVers(t, find.byKey(const Key('champMontant')));
       await t.enterText(find.byKey(const Key('champMontant')), '3000');
@@ -585,9 +717,13 @@ void main() {
 
       final page = t.widget<ResultatPage>(find.byType(ResultatPage));
       expect(page.salaire.iclasse, 300);
-      expect(page.salaire.swTxImpots, isFalse,
-          reason: 'choisir une vraie classe ne doit pas activer le taux '
-              'manuel');
+      expect(
+        page.salaire.swTxImpots,
+        isFalse,
+        reason:
+            'choisir une vraie classe ne doit pas activer le taux '
+            'manuel',
+      );
       expect(page.salaire.dNet, greaterThan(0));
     });
 
@@ -612,8 +748,9 @@ void main() {
       expect(page.salaire.dTxImpot, 20);
     });
 
-    testWidgets('W9 — « Assimilé » ne modifie pas la classe transmise',
-        (t) async {
+    testWidgets('W9 — « Assimilé » ne modifie pas la classe transmise', (
+      t,
+    ) async {
       await ouvrirBrutNet(t, cle: 'conserve');
       await defileVers(t, find.byKey(const Key('champMontant')));
       await t.enterText(find.byKey(const Key('champMontant')), '3000');
@@ -633,12 +770,12 @@ void main() {
       expect(page.salaire.dTxImpot, 15);
     });
 
-    testWidgets('W9 — l\'écran Net→Brut propose aussi « Assimilé »',
-        (t) async {
+    testWidgets('W9 — l\'écran Net→Brut propose aussi « Assimilé »', (t) async {
       await ouvrirNetBrut(t);
       final valeurs = t
           .widgetList<DropdownMenuItem<int>>(
-              find.byType(DropdownMenuItem<int>, skipOffstage: false))
+            find.byType(DropdownMenuItem<int>, skipOffstage: false),
+          )
           .map((w) => w.value)
           .toSet();
       expect(valeurs, containsAll([100, 200, 300]));
@@ -647,8 +784,18 @@ void main() {
 
     test('W9 — le libellé existe dans les dix langues', () {
       final vus = <String>{};
-      for (final code in
-          ['fr', 'de', 'lb', 'en', 'pt', 'it', 'es', 'ru', 'zh', 'ar']) {
+      for (final code in [
+        'fr',
+        'de',
+        'lb',
+        'en',
+        'pt',
+        'it',
+        'es',
+        'ru',
+        'zh',
+        'ar',
+      ]) {
         final l = BrutNetPage.libelleAssimile(code);
         expect(l, isNotEmpty, reason: code);
         vus.add(l);
@@ -661,8 +808,11 @@ void main() {
   // ═══════════════════════════════════════════════════════════════════
   group('W10. Écran Infos — paramètres datés, plus de valeurs figées', () {
     Future<void> ouvrir(WidgetTester t, DateTime instant, String cle) async {
-      await t.pumpWidget(enveloppe(
-          InfosPage(key: ValueKey(cle), horloge: horlogeFigee(instant))));
+      await t.pumpWidget(
+        enveloppe(
+          InfosPage(key: ValueKey(cle), horloge: horlogeFigee(instant)),
+        ),
+      );
       await t.pumpAndSettle();
     }
 
@@ -673,12 +823,16 @@ void main() {
         scrollable: find.byType(Scrollable).first,
         maxScrolls: 80,
       );
-      expect(find.textContaining(texte, skipOffstage: false), findsWidgets,
-          reason: texte);
+      expect(
+        find.textContaining(texte, skipOffstage: false),
+        findsWidgets,
+        reason: texte,
+      );
     }
 
-    testWidgets('W10 — au 01/06/2026 : indice 992,24 et SSM 2.771,33',
-        (t) async {
+    testWidgets('W10 — au 01/06/2026 : indice 992,24 et SSM 2.771,33', (
+      t,
+    ) async {
       // Valeurs officielles CCSS, échéance du 01.06.2026.
       await ouvrir(t, DateTime(2026, 8, 3), 'juin2026');
       await attendre(t, '992,24');
@@ -687,8 +841,9 @@ void main() {
       await attendre(t, '166.279,56');
     });
 
-    testWidgets('W10 — au 01/01/2026 : indice 968,04 et SSM 2.703,74',
-        (t) async {
+    testWidgets('W10 — au 01/01/2026 : indice 968,04 et SSM 2.703,74', (
+      t,
+    ) async {
       await ouvrir(t, DateTime(2026, 3, 15), 'janv2026');
       await attendre(t, '968,04');
       await attendre(t, '2.703,74');

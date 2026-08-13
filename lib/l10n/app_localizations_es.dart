@@ -83,7 +83,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ratePct => 'Tasa (%)';
 
   @override
-  String get taxCreditCISP => 'Crédito fiscal (CISP)';
+  String get taxCreditCIS => 'Crédito fiscal (CIS)';
 
   @override
   String get taxCreditCIM => 'Crédito fiscal (CIM)';

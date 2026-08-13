@@ -83,7 +83,7 @@ class AppLocalizationsLb extends AppLocalizations {
   String get ratePct => 'Saz (%)';
 
   @override
-  String get taxCreditCISP => 'Steierkredit (CISP)';
+  String get taxCreditCIS => 'Steierkredit (CIS)';
 
   @override
   String get taxCreditCIM => 'Steierkredit (CIM)';

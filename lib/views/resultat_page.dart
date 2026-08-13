@@ -46,8 +46,6 @@ class _ResultatPageState extends State<ResultatPage> {
     newSal.dDeduc = original.dDeduc;
     newSal.iMutualite = original.iMutualite;
     newSal.iBonus = original.iBonus;
-    newSal.dTxSAT = original.dTxSAT;
-    newSal.dTxASAC = original.dTxASAC;
     newSal.dBrut = original.dBrut;
     newSal.dNet = original.dNet;
     // Paramètres introduits par la mise en conformité : sans eux, le curseur
@@ -140,7 +138,6 @@ class _ResultatPageState extends State<ResultatPage> {
       filename: 'simulation_iApsal.pdf',
     );
   }
-
 
   Widget _buildLigne(
     String label,
@@ -235,8 +232,11 @@ class _ResultatPageState extends State<ResultatPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.gavel,
-                            size: 18, color: Colors.orange.shade900),
+                        Icon(
+                          Icons.gavel,
+                          size: 18,
+                          color: Colors.orange.shade900,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -293,7 +293,11 @@ class _ResultatPageState extends State<ResultatPage> {
                   ),
                 ),
                 _buildLigne("${lib.abattements} :", _sal.dDeduc, indent: true),
-                _buildLigne("${lib.imposable} :", _sal.dimposable, indent: true),
+                _buildLigne(
+                  "${lib.imposable} :",
+                  _sal.dimposable,
+                  indent: true,
+                ),
                 _buildLigne(
                   "${lib.impots} :",
                   _sal.dImpot,
@@ -344,8 +348,9 @@ class _ResultatPageState extends State<ResultatPage> {
                     fontSize: 14,
                   ),
                 ),
-                for (final ligne in _sal.lignes
-                    .where((l) => l.nature == NatureCotisation.patronale))
+                for (final ligne in _sal.lignes.where(
+                  (l) => l.nature == NatureCotisation.patronale,
+                ))
                   _buildLigne(
                     "${ligne.libelle} (${ligne.tauxLibelle} %) :",
                     ligne.montant,

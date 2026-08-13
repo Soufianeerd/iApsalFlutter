@@ -24,7 +24,7 @@
     "otherClass": "其他 (1a)",
     "manualRate": "手动税率",
     "ratePct": "比率 (%)",
-    "taxCreditCISP": "税收抵免 (CISP)",
+    "taxCreditCIS": "税收抵免 (CIS)",
     "taxCreditCIM": "税收抵免 (CIM)",
     "taxCreditCIE": "税收抵免 (CIE)",
     "employerParts": "雇主部分",

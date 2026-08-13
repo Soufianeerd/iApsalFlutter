@@ -24,7 +24,6 @@ void main() {
       ..facteurBonusMalus = 1.0
       ..santeAuTravailApplicable = true
       ..bCalculCI = true
-      ..heuresContractuelles = 173.0
       ..moisComplet = true;
     CalculSalaire().calculBrutNet(sal);
     return sal;
@@ -43,15 +42,21 @@ void main() {
 
     test('P8 — les langues latines gardent Helvetica', () async {
       for (final code in ['fr', 'en', 'de', 'lb', 'es', 'it', 'pt']) {
-        expect(await PdfSimulationService.themePourLangue(code), isNull,
-            reason: 'locale $code : aucune police embarquée nécessaire');
+        expect(
+          await PdfSimulationService.themePourLangue(code),
+          isNull,
+          reason: 'locale $code : aucune police embarquée nécessaire',
+        );
       }
     });
 
     test('P9 — le russe et l\'arabe reçoivent une police Noto', () async {
       for (final code in ['ru', 'ar']) {
-        expect(await PdfSimulationService.themePourLangue(code), isNotNull,
-            reason: 'locale $code');
+        expect(
+          await PdfSimulationService.themePourLangue(code),
+          isNotNull,
+          reason: 'locale $code',
+        );
       }
       expect(PdfSimulationService.famillesPourLangue['ru'], ['NotoSans']);
     });
@@ -66,10 +71,16 @@ void main() {
       // a font to draw "S" » — et aucun test ne le voyait : ils se
       // contentaient de vérifier que le document existait.
       final familles = PdfSimulationService.famillesPourLangue['ar']!;
-      expect(familles.first, 'NotoSansArabic',
-          reason: 'la police principale porte l\'arabe');
-      expect(familles, contains('NotoSans'),
-          reason: 'le latin doit avoir un secours');
+      expect(
+        familles.first,
+        'NotoSansArabic',
+        reason: 'la police principale porte l\'arabe',
+      );
+      expect(
+        familles,
+        contains('NotoSans'),
+        reason: 'le latin doit avoir un secours',
+      );
       expect(familles.length, greaterThan(1));
     });
 
@@ -79,7 +90,9 @@ void main() {
       // jour où la police sera ajoutée, obligeant à mettre à jour la
       // documentation en même temps que le code.
       expect(
-          PdfSimulationService.famillesPourLangue.containsKey('zh'), isFalse);
+        PdfSimulationService.famillesPourLangue.containsKey('zh'),
+        isFalse,
+      );
       expect(await PdfSimulationService.themePourLangue('zh'), isNull);
     });
 
@@ -89,8 +102,10 @@ void main() {
     /// Le paquet `pdf` signale chaque glyphe manquant sur la sortie standard.
     /// On l'écoute, au lieu de se contenter de vérifier qu'un document a été
     /// produit — un document illisible est produit sans la moindre erreur.
-    Future<List<String>> glyphesManquants(String code,
-        {required bool avecPolice}) async {
+    Future<List<String>> glyphesManquants(
+      String code, {
+      required bool avecPolice,
+    }) async {
       final manquants = <String>[];
       await runZonedGuarded(
         () async {
@@ -111,35 +126,44 @@ void main() {
       return manquants;
     }
 
-    test('P13a — la détection de glyphes manquants fonctionne vraiment',
-        () async {
-      // **Auto-contrôle, et il n'est pas décoratif.** Un test qui cherche
-      // l'absence de quelque chose passe aussi bien quand il ne cherche
-      // rien du tout. Avant d'affirmer « aucun glyphe manquant », il faut
-      // prouver qu'on saurait en voir un.
-      //
-      // Sans police embarquée, Helvetica ne peut dessiner ni le cyrillique
-      // ni l'arabe : la détection DOIT rapporter des manquants ici.
-      for (final code in ['ru', 'ar']) {
-        final manquants = await glyphesManquants(code, avecPolice: false);
-        expect(manquants, isNotEmpty,
-            reason: 'locale $code : sans police, Helvetica ne sait pas '
+    test(
+      'P13a — la détection de glyphes manquants fonctionne vraiment',
+      () async {
+        // **Auto-contrôle, et il n'est pas décoratif.** Un test qui cherche
+        // l'absence de quelque chose passe aussi bien quand il ne cherche
+        // rien du tout. Avant d'affirmer « aucun glyphe manquant », il faut
+        // prouver qu'on saurait en voir un.
+        //
+        // Sans police embarquée, Helvetica ne peut dessiner ni le cyrillique
+        // ni l'arabe : la détection DOIT rapporter des manquants ici.
+        for (final code in ['ru', 'ar']) {
+          final manquants = await glyphesManquants(code, avecPolice: false);
+          expect(
+            manquants,
+            isNotEmpty,
+            reason:
+                'locale $code : sans police, Helvetica ne sait pas '
                 'dessiner cet alphabet — si rien n\'est détecté, c\'est la '
-                'détection qui est en panne, pas le document qui est bon');
-      }
-    });
+                'détection qui est en panne, pas le document qui est bon',
+          );
+        }
+      },
+    );
 
-    test('P13b — aucun glyphe manquant une fois la police embarquée',
-        () async {
+    test('P13b — aucun glyphe manquant une fois la police embarquée', () async {
       // Ne vaut que parce que P13a prouve que la détection voit quelque
       // chose. Couvre les deux sens du problème : l'alphabet propre à la
       // langue, et le latin qui parsème toute fiche de paie — titre,
       // CISSM, CIC, chiffres, signe %.
       for (final code in ['ru', 'ar']) {
         final manquants = await glyphesManquants(code, avecPolice: true);
-        expect(manquants, isEmpty,
-            reason: 'locale $code : ${manquants.length} caractère(s) sans '
-                'glyphe, dont ${manquants.take(5).join(" | ")}');
+        expect(
+          manquants,
+          isEmpty,
+          reason:
+              'locale $code : ${manquants.length} caractère(s) sans '
+              'glyphe, dont ${manquants.take(5).join(" | ")}',
+        );
       }
     });
 
@@ -168,77 +192,106 @@ void main() {
           codeLangue: code,
         );
 
-        expect(String.fromCharCodes(sansPolice.take(5)), '%PDF-',
-            reason: 'locale $code');
-        expect(String.fromCharCodes(avecPolice.take(5)), '%PDF-',
-            reason: 'locale $code');
+        expect(
+          String.fromCharCodes(sansPolice.take(5)),
+          '%PDF-',
+          reason: 'locale $code',
+        );
+        expect(
+          String.fromCharCodes(avecPolice.take(5)),
+          '%PDF-',
+          reason: 'locale $code',
+        );
 
         // Le sous-ensemble de glyphes pèse plusieurs kilo-octets : l'écart
         // ne peut pas être du bruit de sérialisation.
-        expect(avecPolice.length, greaterThan(sansPolice.length + 5000),
-            reason: 'locale $code : sans police ${sansPolice.length} o, '
-                'avec ${avecPolice.length} o');
-      }
-    });
-
-    test('P13c — chemin de PRODUCTION : aucun glyphe manquant, 10 locales',
-        () async {
-      // Les tests verts ne suffisaient pas : le journal contenait encore des
-      // avertissements, sans qu'on sache lesquels venaient d'un test négatif
-      // volontaire et lesquels d'un vrai chemin de génération.
-      //
-      // Ce test emprunte **exactement** le chemin de production —
-      // `genererOctets` avec `codeLangue`, comme `ResultatPage` l'appelle —
-      // pour les dix langues déclarées.
-      //
-      // Classement des deux messages du paquet `pdf` :
-      //
-      //  * « Unable to find a font to draw X » = **glyphe réellement absent**.
-      //    Le document sort amputé. C'est ce que ce test interdit.
-      //  * « Helvetica has no Unicode support » = notice émise dès qu'un
-      //    caractère non-ASCII est dessiné avec une police standard. Les
-      //    caractères Latin-1 — é, à, ü, ç — s'affichent malgré tout. Ce
-      //    n'est pas un défaut, et c'est pourquoi seule la première ligne
-      //    est comptée ici.
-      const langues = [
-        'fr', 'en', 'de', 'lb', 'es', 'it', 'pt', 'ru', 'ar', 'zh',
-      ];
-      final defauts = <String, List<String>>{};
-
-      for (final code in langues) {
-        final manquants = <String>[];
-        await runZonedGuarded(
-          () async {
-            await service.genererOctets(
-              salaire: simulation(),
-              lib: LibellesResultat.pourLangue(code),
-              libellePartsPatronales: 'Parts patronales',
-              codeLangue: code, // ← ce que fait l'écran
-            );
-          },
-          (e, s) {},
-          zoneSpecification: ZoneSpecification(
-            print: (self, parent, zone, ligne) {
-              if (ligne.contains('Unable to find a font')) {
-                manquants.add(ligne);
-              }
-            },
-          ),
+        expect(
+          avecPolice.length,
+          greaterThan(sansPolice.length + 5000),
+          reason:
+              'locale $code : sans police ${sansPolice.length} o, '
+              'avec ${avecPolice.length} o',
         );
-        if (manquants.isNotEmpty) defauts[code] = manquants;
       }
-
-      // Le chinois est la limite assumée : aucune police CJK n'est embarquée
-      // (§ 4.7 de l'audit). Il est le seul autorisé à échouer, et le test le
-      // nomme plutôt que de le passer sous silence.
-      expect(defauts.keys.toSet(), {'zh'},
-          reason: 'locales avec glyphes manquants : ${defauts.keys.toList()}. '
-              'Seul « zh » est une limite documentée ; toute autre est un '
-              'défaut de production.');
-      expect(defauts['zh'], isNotEmpty,
-          reason: 'si le chinois devient lisible, mettre à jour P10 et la '
-              'documentation en même temps que ce test');
     });
+
+    test(
+      'P13c — chemin de PRODUCTION : aucun glyphe manquant, 10 locales',
+      () async {
+        // Les tests verts ne suffisaient pas : le journal contenait encore des
+        // avertissements, sans qu'on sache lesquels venaient d'un test négatif
+        // volontaire et lesquels d'un vrai chemin de génération.
+        //
+        // Ce test emprunte **exactement** le chemin de production —
+        // `genererOctets` avec `codeLangue`, comme `ResultatPage` l'appelle —
+        // pour les dix langues déclarées.
+        //
+        // Classement des deux messages du paquet `pdf` :
+        //
+        //  * « Unable to find a font to draw X » = **glyphe réellement absent**.
+        //    Le document sort amputé. C'est ce que ce test interdit.
+        //  * « Helvetica has no Unicode support » = notice émise dès qu'un
+        //    caractère non-ASCII est dessiné avec une police standard. Les
+        //    caractères Latin-1 — é, à, ü, ç — s'affichent malgré tout. Ce
+        //    n'est pas un défaut, et c'est pourquoi seule la première ligne
+        //    est comptée ici.
+        const langues = [
+          'fr',
+          'en',
+          'de',
+          'lb',
+          'es',
+          'it',
+          'pt',
+          'ru',
+          'ar',
+          'zh',
+        ];
+        final defauts = <String, List<String>>{};
+
+        for (final code in langues) {
+          final manquants = <String>[];
+          await runZonedGuarded(
+            () async {
+              await service.genererOctets(
+                salaire: simulation(),
+                lib: LibellesResultat.pourLangue(code),
+                libellePartsPatronales: 'Parts patronales',
+                codeLangue: code, // ← ce que fait l'écran
+              );
+            },
+            (e, s) {},
+            zoneSpecification: ZoneSpecification(
+              print: (self, parent, zone, ligne) {
+                if (ligne.contains('Unable to find a font')) {
+                  manquants.add(ligne);
+                }
+              },
+            ),
+          );
+          if (manquants.isNotEmpty) defauts[code] = manquants;
+        }
+
+        // Le chinois est la limite assumée : aucune police CJK n'est embarquée
+        // (§ 4.7 de l'audit). Il est le seul autorisé à échouer, et le test le
+        // nomme plutôt que de le passer sous silence.
+        expect(
+          defauts.keys.toSet(),
+          {'zh'},
+          reason:
+              'locales avec glyphes manquants : ${defauts.keys.toList()}. '
+              'Seul « zh » est une limite documentée ; toute autre est un '
+              'défaut de production.',
+        );
+        expect(
+          defauts['zh'],
+          isNotEmpty,
+          reason:
+              'si le chinois devient lisible, mettre à jour P10 et la '
+              'documentation en même temps que ce test',
+        );
+      },
+    );
 
     test('P12 — la police n\'est chargée qu\'une fois', () async {
       // Un fichier Noto pèse jusqu'à 630 Ko. Le relire à chaque génération
@@ -272,8 +325,11 @@ void main() {
           lib: lib,
           libellePartsPatronales: 'Parts patronales',
         );
-        expect(String.fromCharCodes(octets.take(5)), '%PDF-',
-            reason: 'locale $code');
+        expect(
+          String.fromCharCodes(octets.take(5)),
+          '%PDF-',
+          reason: 'locale $code',
+        );
         expect(octets.length, greaterThan(1000), reason: 'locale $code');
         expect(lib.coutEmployeur, isNotEmpty, reason: 'locale $code');
         expect(lib.cotisationsPatronales, isNotEmpty, reason: 'locale $code');
@@ -283,23 +339,27 @@ void main() {
     test('P3 — les libelles distinguent bien les quatre langues', () {
       expect(LibellesResultat.pourLangue('fr').coutEmployeur, 'Coût employeur');
       expect(LibellesResultat.pourLangue('en').coutEmployeur, 'Employer cost');
-      expect(LibellesResultat.pourLangue('de').coutEmployeur,
-          isNot(LibellesResultat.pourLangue('fr').coutEmployeur));
-      expect(LibellesResultat.pourLangue('lb').coutEmployeur,
-          isNot(LibellesResultat.pourLangue('en').coutEmployeur));
+      expect(
+        LibellesResultat.pourLangue('de').coutEmployeur,
+        isNot(LibellesResultat.pourLangue('fr').coutEmployeur),
+      );
+      expect(
+        LibellesResultat.pourLangue('lb').coutEmployeur,
+        isNot(LibellesResultat.pourLangue('en').coutEmployeur),
+      );
     });
 
     test('P4 — les donnees metier injectees sont coherentes', () {
       final sal = simulation();
       expect(sal.dNet, greaterThan(0));
       expect(sal.cotisationsPatronales(), greaterThan(0));
-      expect(sal.coutEmployeur(),
-          closeTo(sal.dBrut + sal.cotisationsPatronales(), 0.005));
+      expect(
+        sal.coutEmployeur(),
+        closeTo(sal.dBrut + sal.cotisationsPatronales(), 0.005),
+      );
       expect(sal.libellePeriode, isNotEmpty);
       expect(
-        sal.lignes
-            .where((l) => l.nature == NatureCotisation.patronale)
-            .length,
+        sal.lignes.where((l) => l.nature == NatureCotisation.patronale).length,
         6,
       );
     });
@@ -321,16 +381,16 @@ void main() {
     test('P6 — les caractères typographiques sont assainis', () {
       // Helvetica ne sait pas dessiner U+2014 : le document affichait un
       // losange noir à la place du tiret cadratin.
-      expect(PdfSimulationService.assainir('Maladie — soins de santé'),
-          'Maladie - soins de santé');
+      expect(
+        PdfSimulationService.assainir('Maladie — soins de santé'),
+        'Maladie - soins de santé',
+      );
       expect(PdfSimulationService.assainir('l’apostrophe'), "l'apostrophe");
       expect(PdfSimulationService.assainir('a…b'), 'a...b');
-      expect(PdfSimulationService.assainir('rien à changer'),
-          'rien à changer');
+      expect(PdfSimulationService.assainir('rien à changer'), 'rien à changer');
     });
 
-    test('P7 — plus aucun caractère hors Latin-1 dans les libellés latins',
-        () {
+    test('P7 — plus aucun caractère hors Latin-1 dans les libellés latins', () {
       for (final code in ['fr', 'en', 'de', 'lb', 'es', 'it', 'pt']) {
         final l = LibellesResultat.pourLangue(code);
         final champs = <String>[
@@ -355,9 +415,13 @@ void main() {
         ];
         for (final c in champs) {
           for (final u in PdfSimulationService.assainir(c).runes) {
-            expect(u, lessThanOrEqualTo(0xFF),
-                reason: 'locale $code : U+${u.toRadixString(16)} '
-                    'dans « $c »');
+            expect(
+              u,
+              lessThanOrEqualTo(0xFF),
+              reason:
+                  'locale $code : U+${u.toRadixString(16)} '
+                  'dans « $c »',
+            );
           }
         }
       }

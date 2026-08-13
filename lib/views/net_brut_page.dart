@@ -26,11 +26,16 @@ class NetBrutPage extends StatefulWidget {
   /// Libelle de l'entree « Assimile », dans la langue affichee.
   static String libelleAssimile(String code) {
     const t = {
-      'fr': 'Assimilé',       'de': 'Gleichgestellt',
-      'lb': 'Gläichgestallt', 'en': 'Assimilated',
-      'pt': 'Equiparado',     'it': 'Assimilato',
-      'es': 'Asimilado',      'ru': 'Приравненный',
-      'zh': '同化身份',        'ar': 'مُماثَل',
+      'fr': 'Assimilé',
+      'de': 'Gleichgestellt',
+      'lb': 'Gläichgestallt',
+      'en': 'Assimilated',
+      'pt': 'Equiparado',
+      'it': 'Assimilato',
+      'es': 'Asimilado',
+      'ru': 'Приравненный',
+      'zh': '同化身份',
+      'ar': 'مُماثَل',
     };
     return t[code] ?? t['fr']!;
   }
@@ -52,7 +57,6 @@ class NetBrutPage extends StatefulWidget {
     return t[code] ?? t['fr']!;
   }
 
-
   @override
   State<NetBrutPage> createState() => _NetBrutPageState();
 }
@@ -72,11 +76,8 @@ class _NetBrutPageState extends State<NetBrutPage> {
   bool _revenuNonPeriodique = false;
   // Faux par defaut : un salarie cotise sur sa remuneration reelle.
   bool _minimumCotisable = false;
-  final TextEditingController _heuresContractuellesController =
-      TextEditingController(text: '173');
 
   bool _swTxImpots = false;
-
 
   /// Valeur affichee par le selecteur : 100, 200, 300 ou [classeAssimile].
   int _choixClasseAffiche = 100;
@@ -85,9 +86,6 @@ class _NetBrutPageState extends State<NetBrutPage> {
   /// du Swift.
   final FocusNode _focusTxImpot = FocusNode();
   bool _bCalculCI = true;
-  bool _bCalculCIM = true;
-  bool _bCalculCIE = false;
-  bool _showCIE = false;
 
   final TextEditingController _netController = TextEditingController();
   final TextEditingController _hmcController = TextEditingController(
@@ -119,8 +117,6 @@ class _NetBrutPageState extends State<NetBrutPage> {
         final maintenant = widget.horloge();
         _iMoisCalcul = (annee == maintenant.year) ? maintenant.month : 1;
       }
-      _showCIE = annee <= 2023;
-      if (!_showCIE) _bCalculCIE = false;
       _rafraichirTauxAccident();
     });
   }
@@ -203,8 +199,11 @@ class _NetBrutPageState extends State<NetBrutPage> {
   void _calculer() {
     final l10n = AppLocalizations.of(context)!;
     if (_tauxManuelNonRenseigne()) {
-      _montrerInfo(NetBrutPage.messageTauxManuelRequis(
-          Localizations.localeOf(context).languageCode));
+      _montrerInfo(
+        NetBrutPage.messageTauxManuelRequis(
+          Localizations.localeOf(context).languageCode,
+        ),
+      );
       return;
     }
     if (_netController.text.isEmpty) {
@@ -222,7 +221,6 @@ class _NetBrutPageState extends State<NetBrutPage> {
     loSalaire.dBrut = 0;
     loSalaire.iclasse = _iclsImpots;
     loSalaire.bCalculCI = _bCalculCI;
-    loSalaire.bCalculCIM = _bCalculCIM;
     loSalaire.swTxImpots = _swTxImpots;
     loSalaire.dTxImpot =
         double.tryParse(_txImpotController.text.replaceAll(',', '.')) ?? 0;
@@ -235,9 +233,6 @@ class _NetBrutPageState extends State<NetBrutPage> {
     loSalaire.santeAuTravailApplicable = _santeAuTravail;
     loSalaire.datePaie = DateTime(_iAnnee, _iMoisCalcul, 1);
     loSalaire.typeTempsTravail = _typeTemps;
-    loSalaire.heuresContractuelles = double.tryParse(
-            _heuresContractuellesController.text.replaceAll(',', '.')) ??
-        173.0;
     loSalaire.moisComplet = _moisComplet;
     loSalaire.nouvelAffilieMutualite = _nouvelAffilieMutu;
     loSalaire.remunerationNonPeriodiquePresente = _revenuNonPeriodique;
@@ -247,8 +242,7 @@ class _NetBrutPageState extends State<NetBrutPage> {
           'Désactivé explicitement par l\'utilisateur';
     }
 
-    final v = ValidationEntrees.valider(loSalaire,
-        pourNetBrut: true);
+    final v = ValidationEntrees.valider(loSalaire, pourNetBrut: true);
     if (!v.valide) {
       _montrerInfo(v.messages.join('\n\n'));
       return;
@@ -472,9 +466,11 @@ class _NetBrutPageState extends State<NetBrutPage> {
                             ),
                             DropdownMenuItem(
                               value: NetBrutPage.classeAssimile,
-                              child: Text(NetBrutPage.libelleAssimile(
-                                  Localizations.localeOf(context)
-                                      .languageCode)),
+                              child: Text(
+                                NetBrutPage.libelleAssimile(
+                                  Localizations.localeOf(context).languageCode,
+                                ),
+                              ),
                             ),
                           ],
                           onChanged: _choisirClasse,
@@ -510,25 +506,11 @@ class _NetBrutPageState extends State<NetBrutPage> {
                         ),
                         const Divider(),
                         SwitchListTile(
-                          title: Text(l10n.taxCreditCISP),
+                          title: Text(l10n.taxCreditCIS),
                           value: _bCalculCI,
                           onChanged: (val) => setState(() => _bCalculCI = val),
                           contentPadding: EdgeInsets.zero,
                         ),
-                        SwitchListTile(
-                          title: Text(l10n.taxCreditCIM),
-                          value: _bCalculCIM,
-                          onChanged: (val) => setState(() => _bCalculCIM = val),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        if (_showCIE)
-                          SwitchListTile(
-                            title: Text(l10n.taxCreditCIE),
-                            value: _bCalculCIE,
-                            onChanged: (val) =>
-                                setState(() => _bCalculCIE = val),
-                            contentPadding: EdgeInsets.zero,
-                          ),
                       ],
                     ),
                   ),
@@ -641,7 +623,9 @@ class _NetBrutPageState extends State<NetBrutPage> {
                         const Text(
                           'Situation du salarié',
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         SegmentedButton<TypeTempsTravail>(
@@ -660,20 +644,6 @@ class _NetBrutPageState extends State<NetBrutPage> {
                           onSelectionChanged: (s) =>
                               setState(() => _typeTemps = s.first),
                         ),
-                        if (_typeTemps == TypeTempsTravail.tempsPartiel) ...[
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            key: const Key('champHeuresContractuelles'),
-                            controller: _heuresContractuellesController,
-                            keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'Heures contractuelles mensuelles',
-                              helperText:
-                                  'Sert à proratiser le minimum cotisable',
-                            ),
-                          ),
-                        ],
                         SwitchListTile(
                           key: const Key('interrupteurMoisComplet'),
                           title: const Text('Mois complet'),

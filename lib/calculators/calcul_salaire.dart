@@ -2,6 +2,8 @@ import '../models/salaire.dart';
 import 'impots.dart';
 import 'cls_maths.dart';
 import 'composants_remuneration.dart';
+import 'credit_impot_conjoncturel.dart';
+import 'credit_impot_energie.dart';
 import 'parametres_paie.dart';
 import 'validation_entrees.dart';
 
@@ -29,6 +31,8 @@ class ResultatNetBrut {
 
 class CalculSalaire {
   final ClsMaths _maths = ClsMaths();
+  final BaremeCic _baremeCic = BaremeCic();
+  final BaremeCie _baremeCie = BaremeCie();
 
   /// Nombre maximal d'itérations de la recherche Net → Brut.
   static const int maxIterations = 200;
@@ -86,7 +90,8 @@ class CalculSalaire {
     // Une cible nulle ou négative est REFUSÉE : aucun brut ramené à zéro
     // silencieusement.
     if (cible <= 0) {
-      final msg = 'Le net recherché doit être strictement positif '
+      final msg =
+          'Le net recherché doit être strictement positif '
           '(valeur demandée : ${cible.toStringAsFixed(2)} €).';
       voSalaire.avertissements.add(msg);
       return ResultatNetBrut(
@@ -118,7 +123,9 @@ class CalculSalaire {
     // 1) Encadrement : on double la borne haute jusqu'à dépasser la cible.
     double borneHaute = cible > 0 ? cible : 1000.0;
     double netHaut = netPour(borneHaute);
-    while (netHaut < cible && borneHaute < brutMaximal && iterations < maxIterations) {
+    while (netHaut < cible &&
+        borneHaute < brutMaximal &&
+        iterations < maxIterations) {
       borneHaute *= 2;
       netHaut = netPour(borneHaute);
     }
@@ -201,8 +208,10 @@ class CalculSalaire {
 
   bool _calculSalaire(Salaire voSalaire, {bool pourNetBrut = false}) {
     // ── Validation stricte, sans correction silencieuse ─────────────
-    final ResultatValidation v =
-        ValidationEntrees.valider(voSalaire, pourNetBrut: pourNetBrut);
+    final ResultatValidation v = ValidationEntrees.valider(
+      voSalaire,
+      pourNetBrut: pourNetBrut,
+    );
     if (!v.valide) {
       voSalaire.avertissements
         ..clear()
@@ -212,8 +221,9 @@ class CalculSalaire {
       return false;
     }
 
-    final ParametresPaie p =
-        ReferentielParametres.pourDate(voSalaire.datePaieEffective)!;
+    final ParametresPaie p = ReferentielParametres.pourDate(
+      voSalaire.datePaieEffective,
+    )!;
 
     _reinitialiserResultats(voSalaire);
     voSalaire.libellePeriode = p.libellePeriode;
@@ -270,20 +280,22 @@ class CalculSalaire {
     final double assiettePension = assietteDe(BrancheCotisation.pension);
     final double assietteAccident = assietteDe(BrancheCotisation.accident);
     final double assietteMutualite = assietteDe(BrancheCotisation.mutualite);
-    final double assietteSanteTravail =
-        assietteDe(BrancheCotisation.santeTravail);
+    final double assietteSanteTravail = assietteDe(
+      BrancheCotisation.santeTravail,
+    );
 
     // La dépendance a sa propre assiette : **ni relevée au minimum, ni
     // réduite au plafond** (CCSS, « Assiettes de cotisation »). Elle ne passe
     // donc pas par `borner`.
-    final double assietteDependanceBrute =
-        _maths.myRound(composants.assietteBrute(BrancheCotisation.dependance), 2);
+    final double assietteDependanceBrute = _maths.myRound(
+      composants.assietteBrute(BrancheCotisation.dependance),
+      2,
+    );
 
     voSalaire.dTxCMP = p.tauxPensionSalarie * 100;
 
     // ── Cotisations salariales ──────────────────────────────────────
-    voSalaire.dCotisCMS =
-        _cotisation(assietteSoins, p.tauxMaladieSoinsSalarie);
+    voSalaire.dCotisCMS = _cotisation(assietteSoins, p.tauxMaladieSoinsSalarie);
     voSalaire.dCotisCME = _cotisation(assietteEspeces, p.tauxEspecesSalarie);
     voSalaire.dCotisCMP = _cotisation(assiettePension, p.tauxPensionSalarie);
 
@@ -291,19 +303,24 @@ class CalculSalaire {
     // Assiette non bornée, diminuée de l'abattement publié, proratisé sous
     // 150 h. La base ne peut jamais être négative.
     final double abattement = _abattementDependance(p, heures);
-    final double baseDependance =
-        (assietteDependanceBrute - abattement) > 0
-            ? (assietteDependanceBrute - abattement)
-            : 0.0;
+    final double baseDependance = (assietteDependanceBrute - abattement) > 0
+        ? (assietteDependanceBrute - abattement)
+        : 0.0;
     voSalaire.dCotisDep = _cotisation(baseDependance, p.tauxDependance);
 
     // ── Cotisations patronales ──────────────────────────────────────
-    voSalaire.dCotisSoinsPatr =
-        _cotisation(assietteSoins, p.tauxMaladieSoinsEmployeur);
-    voSalaire.dCotisEspecesPatr =
-        _cotisation(assietteEspeces, p.tauxEspecesEmployeur);
-    voSalaire.dCotisPensionPatr =
-        _cotisation(assiettePension, p.tauxPensionEmployeur);
+    voSalaire.dCotisSoinsPatr = _cotisation(
+      assietteSoins,
+      p.tauxMaladieSoinsEmployeur,
+    );
+    voSalaire.dCotisEspecesPatr = _cotisation(
+      assietteEspeces,
+      p.tauxEspecesEmployeur,
+    );
+    voSalaire.dCotisPensionPatr = _cotisation(
+      assiettePension,
+      p.tauxPensionEmployeur,
+    );
 
     // Le facteur a déjà été validé : il figure exactement au barème légal.
     final double tauxAccident = p.tauxAccident(voSalaire.facteurBonusMalus);
@@ -332,13 +349,13 @@ class CalculSalaire {
     // partagent donc la meme assiette, ce que le code exprime directement.
     voSalaire.dCotisMutuPatr = _cotisation(assietteMutualite, tauxMutu);
 
-    final double tauxSante =
-        voSalaire.santeAuTravailApplicable ? p.tauxSanteTravail : 0.0;
+    final double tauxSante = voSalaire.santeAuTravailApplicable
+        ? p.tauxSanteTravail
+        : 0.0;
     voSalaire.tauxSanteTravailApplique = tauxSante;
     voSalaire.dCotisSATPatr = _cotisation(assietteSanteTravail, tauxSante);
 
     // Compatibilité : ancien agrégat patronal « sécurité sociale ».
-    voSalaire.dCotisSecuPatr = 0;
 
     // ── Impôt ───────────────────────────────────────────────────────
     // Seules les cotisations maladie et pension sont déductibles ;
@@ -374,75 +391,62 @@ class CalculSalaire {
     if (voSalaire.bCalculCI) {
       voSalaire.dCI = _calculCI(composants.totalVerse, p.millesimeCredits);
       if (p.millesimeCredits >= 2024) {
-        voSalaire.dCICO2 =
-            _calculCICO2(composants.totalVerse, p.millesimeCredits);
+        voSalaire.dCICO2 = _calculCICO2(
+          composants.totalVerse,
+          p.millesimeCredits,
+        );
       }
-      // CIC — reproduction du comportement de l'application iOS publiee.
+      // CIC — dispositif daté, jamais un défaut.
       //
-      // Le fichier `CalculSalaire.swift` fourni limite le CIC a 2023
-      // (`if iAnnee < 2024 { if iAnnee == 2023 && iMois >= 6 { ... } }`),
-      // mais le binaire reellement distribue l'applique **sans condition
-      // d'annee** et **divise le resultat par deux**.
+      // Le crédit d'impôt conjoncturel n'existe que sur deux fenêtres, et
+      // `ReferentielCic` les porte. Hors de ces fenêtres le crédit vaut zéro,
+      // ce qui concerne la majorité des périodes couvertes par le moteur.
       //
-      // Regle etablie par confrontation a l'application publiee, periode
-      // 6/2026, classe 1 — quatre points, exacts au centime :
-      //
-      //   brut 1 200 -> CalculCIC = 2,40  -> affiche 1,20
-      //   brut 1 300 -> CalculCIC = 4,18  -> affiche 2,09
-      //   brut 2 000 -> CalculCIC = 6,65  -> affiche 3,33
-      //   brut 5 000 -> CalculCIC = 44,00 -> affiche 22,00
-      //
-      // BASE LEGALE — correction d'une note anterieure erronee.
-      //
-      // Un commentaire precedent affirmait qu'aucun texte ne justifiait la
-      // division par deux. C'est FAUX : le **projet de loi n° 8775**
-      // (Resilienzpak 2026) porte des formules de CIC salarie qui comportent
-      // explicitement le `/ 2`, avec application prevue du 01/06/2026 au
-      // 31/12/2026 :
-      //
-      //   < 1 125          -> 0
-      //   1 125 -> 1 250   -> ((brut - 1125) * 4/125) / 2
-      //   1 250 -> 2 100   -> ((brut - 1250) * 3/850 + 4) / 2
-      //   2 100 -> 4 600   -> ((brut - 2100) * 37/2500 + 7) / 2
-      //   4 600 -> 9 500   -> 22
-      //   ...              -> arrondi au cent superieur
-      //
-      // Notre implementation reproduit ces formules. Sept points releves sur
-      // l'application iOS concordent au centime : 1 200 -> 1,20 ;
-      // 1 300 -> 2,09 ; 2 000 -> 3,33 ; 3 000 -> 10,16 ; 4 000 -> 17,57 ;
-      // 4 527,77 -> 21,47 ; 5 000 -> 22,00.
-      //
-      // RESERVE IMPORTANTE. Au 3 aout 2026 le dossier 8775 est toujours
-      // « en commission » a la Chambre des Deputes : le texte n'est PAS
-      // promulgue. Un credit verse sur une base non definitive est un risque.
-      //
-      // Ce risque n'est plus tacite : le CIC est desormais conditionne au
-      // statut juridique de la periode et au mode d'execution du moteur.
-      voSalaire.dCIC =
-          _creditConjoncturel(voSalaire, p, composants.totalVerse);
+      // Voir `credit_impot_conjoncturel.dart` pour les textes, les bornes et
+      // les deux barèmes.
+      voSalaire.dCIC = _creditConjoncturel(voSalaire, composants.totalVerse);
     }
 
-    if (p.millesimeCredits == 2023 && voSalaire.datePaieEffective.month < 4) {
-      voSalaire.dCIE = _calculCIE(composants.totalVerse);
+    // ── Crédit d'impôt énergie ──────────────────────────────────────
+    //
+    // Deux fenêtres : juillet-décembre 2022, puis janvier-mars 2023. Le
+    // dispositif ne dépend pas de l'interrupteur des crédits d'impôt, pas
+    // plus dans l'application iOS qu'ici.
+    if (ReferentielCie.pour(voSalaire.datePaieEffective) != null) {
+      voSalaire.dCIE = _baremeCie.montant(composants.totalVerse);
     }
 
     // ── Net ─────────────────────────────────────────────────────────
-    final double net = voSalaire.dBrut -
+    final double net =
+        voSalaire.dBrut -
         voSalaire.partsTrav() -
         voSalaire.dCotisDep -
         voSalaire.dImpot +
         voSalaire.dCI +
         voSalaire.dCICO2 +
         voSalaire.dCIC +
-        voSalaire.dCISSM;
+        voSalaire.dCISSM +
+        // Le crédit énergie était calculé puis perdu : l'application iOS
+        // remplit `dCIE` sans jamais l'additionner au net.
+        voSalaire.dCIE;
 
     voSalaire.dNet = _maths.myRound((net * 1000).truncateToDouble() / 1000, 2);
     voSalaire.dCoutTotPatr = voSalaire.coutEmployeur();
 
-    _construireLignes(voSalaire, p, assietteSoins, assietteEspeces,
-        assiettePension, assietteAccident, assietteMutualite,
-        assietteSanteTravail,
-        baseDependance, tauxAccident, tauxMutu, tauxSante);
+    _construireLignes(
+      voSalaire,
+      p,
+      assietteSoins,
+      assietteEspeces,
+      assiettePension,
+      assietteAccident,
+      assietteMutualite,
+      assietteSanteTravail,
+      baseDependance,
+      tauxAccident,
+      tauxMutu,
+      tauxSante,
+    );
 
     return true;
   }
@@ -455,7 +459,6 @@ class CalculSalaire {
     s.dCotisSoinsPatr = 0;
     s.dCotisEspecesPatr = 0;
     s.dCotisPensionPatr = 0;
-    s.dCotisSecuPatr = 0;
     s.dCotisMutuPatr = 0;
     s.dCotisASACPatr = 0;
     s.dCotisSATPatr = 0;
@@ -644,22 +647,31 @@ class CalculSalaire {
     avertissementCicEcarte,
   ];
 
-  /// Crédit d'impôt conjoncturel, sous condition de force juridique.
+  /// Crédit d'impôt conjoncturel, sous double condition.
   ///
-  /// | Statut de la période | Mode `legal` | Mode `apsal` |
-  /// |---|---|---|
-  /// | `promulgue` | appliqué | appliqué |
-  /// | `projet` | **nul** | appliqué **+ avertissement** |
-  /// | `absent` | nul | nul |
+  /// **D'abord la date**, ensuite la force juridique du texte. L'ordre
+  /// compte : un dispositif éteint depuis deux ans n'a pas de statut à
+  /// discuter.
   ///
-  /// La formule elle-même est inchangée : `roundUP(CalculCIC(brut) / 2, 2)`.
-  /// Seule sa mise en œuvre est désormais subordonnée au statut du texte.
-  double _creditConjoncturel(
-    Salaire voSalaire,
-    ParametresPaie p,
-    double brutSocial,
-  ) {
-    switch (p.cicStatut) {
+  /// | Date de paie | Dispositif | Mode `legal` | Mode `apsal` |
+  /// |---|---|---|---|
+  /// | 2022 | aucun | 0 | 0 |
+  /// | 2023, toute l'année | CIC 2023, promulgué | barème plein | barème plein |
+  /// | 2024, 2025 | aucun | 0 | 0 |
+  /// | 01–05/2026 | aucun | 0 | 0 |
+  /// | 06–12/2026 | CIC 2026, projet 8775 | **0** + avertissement | demi-barème + avertissement |
+  ///
+  /// Le mode `legal` refuse tout texte non promulgué, mais il le dit : un
+  /// utilisateur qui compare son résultat à Apsal doit pouvoir comprendre
+  /// l'écart sans lire le code.
+  double _creditConjoncturel(Salaire voSalaire, double brutSocial) {
+    final RegleCic? regle = ReferentielCic.pour(voSalaire.datePaieEffective);
+
+    // Aucun dispositif à cette date. C'est le cas le plus fréquent : 2022,
+    // 2024, 2025 et janvier à mai 2026 ne sont couverts par aucun CIC.
+    if (regle == null) return 0.0;
+
+    switch (regle.statut) {
       case StatutDisposition.absent:
         return 0.0;
 
@@ -672,10 +684,10 @@ class CalculSalaire {
         }
         voSalaire.dispositionNonPromulgueeAppliquee = true;
         voSalaire.avertissements.add(avertissementCicProjet);
-        return _maths.roundUP(_calculCIC(brutSocial) / 2, 2);
+        return _baremeCic.selon(regle.formule, brutSocial);
 
       case StatutDisposition.promulgue:
-        return _maths.roundUP(_calculCIC(brutSocial) / 2, 2);
+        return _baremeCic.selon(regle.formule, brutSocial);
     }
   }
 
@@ -841,48 +853,6 @@ class CalculSalaire {
       } else {
         m = 0;
       }
-    }
-    return _maths.roundUP(m, 2);
-  }
-
-  // ── Crédit d'impôt conjoncturel (2023 uniquement) ─────────────────
-  double _calculCIC(double brut) {
-    double m;
-    if (brut < 1125) {
-      m = 0;
-    } else if (brut <= 1250) {
-      m = (brut - 1125) * (4 / 125);
-    } else if (brut <= 2100) {
-      m = ((brut - 1250) * (3 / 850)) + 4;
-    } else if (brut <= 4600) {
-      m = ((brut - 2100) * (37 / 2500)) + 7;
-    } else if (brut <= 9500) {
-      m = 44;
-    } else if (brut <= 9925) {
-      m = ((brut - 9500) * (4 / 425)) + 44;
-    } else if (brut <= 14175) {
-      m = 48;
-    } else if (brut <= 14916) {
-      m = ((brut - 14175) * (3 / 356)) + 48;
-    } else {
-      m = 54.25;
-    }
-    return _maths.roundUP(m, 2);
-  }
-
-  // ── Crédit d'impôt énergie (janvier à mars 2023) ───────────────────
-  double _calculCIE(double brut) {
-    double m;
-    if (brut < 79 || brut > 8333) {
-      m = 0;
-    } else if (brut < 3667) {
-      m = 84;
-    } else if (brut < 5667) {
-      m = 84 - ((brut - 3667) * (8 / 2000));
-    } else if (brut < 8334) {
-      m = 76 - ((brut - 5667) * (76 / 2667));
-    } else {
-      m = 0;
     }
     return _maths.roundUP(m, 2);
   }

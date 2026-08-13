@@ -25,7 +25,7 @@ void main() async {
 
 class IApsalApp extends StatelessWidget {
   const IApsalApp({super.key, PreferencesLangue? preferences})
-      : _preferences = preferences;
+    : _preferences = preferences;
 
   final PreferencesLangue? _preferences;
 
@@ -71,8 +71,9 @@ class IApsalApp extends StatelessWidget {
       // reellement traduites, y compris l'ecran de resultat et le PDF.
       // La liste vient de `languesDisponibles` : une seule source de verite,
       // partagee avec le selecteur de langue.
-      supportedLocales:
-          languesDisponibles.map((l) => l.locale).toList(growable: false),
+      supportedLocales: languesDisponibles
+          .map((l) => l.locale)
+          .toList(growable: false),
 
       theme: ThemeData(
         brightness: Brightness.light,

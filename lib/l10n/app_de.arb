@@ -24,7 +24,7 @@
     "otherClass": "Andere (1a)",
     "manualRate": "Manueller Satz",
     "ratePct": "Satz (%)",
-    "taxCreditCISP": "Steuergutschrift (CISP)",
+    "taxCreditCIS": "Steuergutschrift (CIS)",
     "taxCreditCIM": "Steuergutschrift (CIM)",
     "taxCreditCIE": "Steuergutschrift (CIE)",
     "employerParts": "Arbeitgeberanteile",

@@ -82,7 +82,8 @@ class ParametresCredits {
   /// Année d'imposition 2025 — celle des exemples de la circulaire.
   static const ParametresCredits an2025 = ParametresCredits(
     annee: 2025,
-    source: 'Circulaire L.I.R. n° 154quater/1 du 12/03/2025 et barèmes ACD '
+    source:
+        'Circulaire L.I.R. n° 154quater/1 du 12/03/2025 et barèmes ACD '
         'de l\'année d\'imposition 2025.',
     cisMaximum: 600.0,
     cisTauxDegressif: 0.015,
@@ -98,7 +99,8 @@ class ParametresCredits {
   /// chiffres, ce qui est normal et ne prouve rien.
   static const ParametresCredits an2026 = ParametresCredits(
     annee: 2026,
-    source: 'ACD, « CIS et CI-CO2 salarié à partir de l\'année d\'imposition '
+    source:
+        'ACD, « CIS et CI-CO2 salarié à partir de l\'année d\'imposition '
         '2026 ».',
     cisMaximum: 600.0,
     cisTauxDegressif: 0.015,
@@ -227,7 +229,7 @@ class MoteurAnnualisationCredits {
     final double brut = derniereAllocation
         ? ordinairesCumulees + nonPeriodiquesCumulees
         : ordinairesCumulees * allocationsMensuelles / allocationsEcoulees +
-            nonPeriodiquesCumulees;
+              nonPeriodiquesCumulees;
     return _maths.planchierEuro(brut);
   }
 
@@ -264,8 +266,12 @@ class MoteurAnnualisationCredits {
       cis = _maths.myRound(droitCis - etat.cisGrantedYtd, 2);
       co2 = _maths.myRound(droitCo2 - etat.ciCo2GrantedYtd, 2);
       // La part « normale » de la dernière allocation, pour lecture.
-      final double partCis = _maths.plafondCent(droitCis / allocationsAnnuelles);
-      final double partCo2 = _maths.plafondCent(droitCo2 / allocationsAnnuelles);
+      final double partCis = _maths.plafondCent(
+        droitCis / allocationsAnnuelles,
+      );
+      final double partCo2 = _maths.plafondCent(
+        droitCo2 / allocationsAnnuelles,
+      );
       regulCis = _maths.myRound(cis - partCis, 2);
       regulCo2 = _maths.myRound(co2 - partCo2, 2);
     } else {

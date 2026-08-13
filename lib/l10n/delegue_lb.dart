@@ -14,8 +14,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 /// **françaises** de Material et Cupertino — la langue administrative la plus
 /// proche au Luxembourg. Les libellés métier de l'application restent, eux,
 /// en luxembourgeois via `LibellesResultat`.
-class DelegueMaterialLb
-    extends LocalizationsDelegate<MaterialLocalizations> {
+class DelegueMaterialLb extends LocalizationsDelegate<MaterialLocalizations> {
   const DelegueMaterialLb();
 
   @override
@@ -29,8 +28,7 @@ class DelegueMaterialLb
   bool shouldReload(covariant LocalizationsDelegate old) => false;
 }
 
-class DelegueCupertinoLb
-    extends LocalizationsDelegate<CupertinoLocalizations> {
+class DelegueCupertinoLb extends LocalizationsDelegate<CupertinoLocalizations> {
   const DelegueCupertinoLb();
 
   @override

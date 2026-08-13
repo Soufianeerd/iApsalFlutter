@@ -82,18 +82,20 @@ class Salaire {
 
   DateTime get datePaieEffective =>
       datePaie ??
-      DateTime(iAnnee > 0 ? iAnnee : 2026, (iMois >= 1 && iMois <= 12) ? iMois : 1, 1);
+      DateTime(
+        iAnnee > 0 ? iAnnee : 2026,
+        (iMois >= 1 && iMois <= 12) ? iMois : 1,
+        1,
+      );
 
   // --- Saisies ---
   double dHMC = 0;
-  int iCotis = -1;
   double dBrut = 0;
   double dNet = 0;
   double dAvNat = 0;
   double dDeduc = 0;
   int iclasse = -1;
   double dimposable = 0;
-  int iTxImpot = -1;
   bool swTxImpots = false;
   double dTxImpot = 0;
   bool bCalculCI = false;
@@ -109,9 +111,6 @@ class Salaire {
   // ── Temps de travail (nécessaire au minimum cotisable) ──────────
   /// Contrat à temps plein ou à temps partiel.
   TypeTempsTravail typeTempsTravail = TypeTempsTravail.tempsPlein;
-
-  /// Heures contractuelles mensuelles (173 h pour un temps plein).
-  double heuresContractuelles = 173.0;
 
   /// Le salarié a-t-il été occupé le mois entier ?
   /// `false` (entrée ou sortie en cours de mois) est hors périmètre.
@@ -143,9 +142,12 @@ class Salaire {
   /// L'employeur relève-t-il d'un service de santé au travail assujetti ?
   bool santeAuTravailApplicable = true;
 
-  /// Conservé pour la compatibilité de l'historique ; non utilisé par le moteur.
-  double dTxSAT = 0;
-  double dTxASAC = 0;
+  /// Ancien index du menu « Bonus » des sauvegardes v1.
+  ///
+  /// **Obsolète pour le calcul** : il n'a jamais agi sur le taux accident,
+  /// ni dans l'application iOS ni ici. Conservé uniquement pour reconstituer
+  /// un [facteurBonusMalus] plausible en relisant une sauvegarde ancienne —
+  /// voir `FacteurBonusMalus.migrerIndexBonusV1`.
   int iBonus = 1;
 
   /// Taux de pension effectivement appliqué, en pourcentage (affichage).
@@ -155,14 +157,12 @@ class Salaire {
   double dCotisCMS = 0; // maladie soins de santé
   double dCotisCME = 0; // maladie prestations en espèces
   double dCotisCMP = 0; // pension
-  double dCotisSurprime = 0;
   double dCotisDep = 0; // dépendance
 
   // --- Résultats : part patronale ---
   double dCotisSoinsPatr = 0;
   double dCotisEspecesPatr = 0;
   double dCotisPensionPatr = 0;
-  double dCotisSecuPatr = 0; // conservé pour compatibilité JSON
   double dCotisMutuPatr = 0;
   double dCotisASACPatr = 0; // assurance accident
   double dCotisSATPatr = 0; // santé au travail
@@ -170,7 +170,6 @@ class Salaire {
 
   // --- Résultats : fiscalité ---
   double dImpot = 0;
-  double dImpotEQBT = 0;
   double dCI = 0;
   double dCIM = 0;
   double dCICO2 = 0;
@@ -257,14 +256,15 @@ class Salaire {
 
   /// Valeur totale de la rémunération supportée par l'employeur, **avantage
   /// en nature compris**.
-  double valeurTotaleRemuneration() =>
-      dBrut + dAvNat + cotisationsPatronales();
+  double valeurTotaleRemuneration() => dBrut + dAvNat + cotisationsPatronales();
 
   /// Montant effectivement viré au salarié, hors avantage en nature.
   double netEnEspeces() => dNet;
 
   // --- Compatibilité avec l'ancienne API (vues et historique) ---
-  @Deprecated('Utiliser cotisationsPatronales() : ne mélange plus salarial et patronal')
+  @Deprecated(
+    'Utiliser cotisationsPatronales() : ne mélange plus salarial et patronal',
+  )
   double partsPtronales() => cotisationsPatronales();
 
   @Deprecated('Utiliser coutEmployeur()')
@@ -297,14 +297,11 @@ class Salaire {
     'santeAuTravailApplicable': santeAuTravailApplicable,
     'typeTempsTravail': typeTempsTravail.name,
     'modeMoteur': modeMoteur.name,
-    'heuresContractuelles': heuresContractuelles,
     'moisComplet': moisComplet,
     'minimumCotisableApplicable': minimumCotisableApplicable,
     'remunerationNonPeriodiquePresente': remunerationNonPeriodiquePresente,
     // champs historiques conservés pour relire les sauvegardes v1
     'iBonus': iBonus,
-    'dTxSAT': dTxSAT,
-    'dTxASAC': dTxASAC,
   };
 
   factory Salaire.fromJson(Map<String, dynamic> json) {
@@ -353,24 +350,24 @@ class Salaire {
     s.bCalculCIM = lireBool('bCalculCIM', true);
     s.iMutualite = lireInt('iMutualite', 1);
     s.iBonus = lireInt('iBonus', 1);
-    s.dTxSAT = lireDouble('dTxSAT', 0.14);
-    s.dTxASAC = lireDouble('dTxASAC', 0.75);
 
     if (version >= 2) {
       s.facteurBonusMalus = lireDouble('facteurBonusMalus', 1.00);
-      s.santeAuTravailApplicable =
-          lireBool('santeAuTravailApplicable', true);
-      s.nouvelAffilieMutualite =
-          lireBool('nouvelAffilieMutualite', false);
-      s.typeTempsTravail = json['typeTempsTravail']?.toString() == 'tempsPartiel'
+      s.santeAuTravailApplicable = lireBool('santeAuTravailApplicable', true);
+      s.nouvelAffilieMutualite = lireBool('nouvelAffilieMutualite', false);
+      s.typeTempsTravail =
+          json['typeTempsTravail']?.toString() == 'tempsPartiel'
           ? TypeTempsTravail.tempsPartiel
           : TypeTempsTravail.tempsPlein;
-      s.heuresContractuelles = lireDouble('heuresContractuelles', 173.0);
       s.moisComplet = lireBool('moisComplet', true);
-      s.minimumCotisableApplicable =
-          lireBool('minimumCotisableApplicable', false);
-      s.remunerationNonPeriodiquePresente =
-          lireBool('remunerationNonPeriodiquePresente', false);
+      s.minimumCotisableApplicable = lireBool(
+        'minimumCotisableApplicable',
+        false,
+      );
+      s.remunerationNonPeriodiquePresente = lireBool(
+        'remunerationNonPeriodiquePresente',
+        false,
+      );
       // Une sauvegarde antérieure à l'introduction des modes a été produite
       // par un moteur qui appliquait le CIC : elle se relit donc en `apsal`.
       s.modeMoteur = json['modeMoteur']?.toString() == 'legal'
@@ -390,7 +387,6 @@ class Salaire {
       );
       s.santeAuTravailApplicable = true;
       s.typeTempsTravail = TypeTempsTravail.tempsPlein;
-      s.heuresContractuelles = 173.0;
       s.moisComplet = true;
       s.minimumCotisableApplicable = false;
     }

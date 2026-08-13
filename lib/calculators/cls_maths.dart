@@ -114,7 +114,7 @@ class ClsMaths {
   /// > entier — mais elle est **absolue** et bien plus permissive : elle
   /// > remonte tout ce qui est à moins de 10⁻⁵ € sous la borne.
   /// >
-  /// > Je ne la resserre pas. La conformité de la retenue est établie sur
+  /// > Elle n'est pas resserrée. La conformité de la retenue est établie sur
   /// > 1 327 points du calculateur officiel de l'ACD avec cette tolérance ;
   /// > la modifier sans recampagne reviendrait à troquer une conformité
   /// > mesurée contre une élégance supposée.

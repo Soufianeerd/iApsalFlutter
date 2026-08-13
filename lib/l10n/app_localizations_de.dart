@@ -83,7 +83,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ratePct => 'Satz (%)';
 
   @override
-  String get taxCreditCISP => 'Steuergutschrift (CISP)';
+  String get taxCreditCIS => 'Steuergutschrift (CIS)';
 
   @override
   String get taxCreditCIM => 'Steuergutschrift (CIM)';

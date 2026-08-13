@@ -258,11 +258,11 @@ abstract class AppLocalizations {
   /// **'Taux (%)'**
   String get ratePct;
 
-  /// No description provided for @taxCreditCISP.
+  /// No description provided for @taxCreditCIS.
   ///
   /// In fr, this message translates to:
-  /// **'Crédit d\'impôt (CISP)'**
-  String get taxCreditCISP;
+  /// **'Crédit d\'impôt (CIS)'**
+  String get taxCreditCIS;
 
   /// No description provided for @taxCreditCIM.
   ///

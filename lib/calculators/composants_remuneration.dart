@@ -176,11 +176,10 @@ class ComposantsRemuneration {
   factory ComposantsRemuneration.depuisModeleHistorique({
     required double brut,
     required double avantageNature,
-  }) =>
-      ComposantsRemuneration(
-        salaireBase: brut,
-        gratificationsParticipationsAvantages: avantageNature,
-      );
+  }) => ComposantsRemuneration(
+    salaireBase: brut,
+    gratificationsParticipationsAvantages: avantageNature,
+  );
 
   double montantDe(ComposantRemuneration c) {
     switch (c) {
@@ -202,8 +201,8 @@ class ComposantsRemuneration {
   /// Somme de tous les composants, majoration comprise.
   ///
   /// C'est le brut versé au salarié — **pas** une assiette de cotisation.
-  double get totalVerse => ComposantRemuneration.values
-      .fold(0.0, (s, c) => s + montantDe(c));
+  double get totalVerse =>
+      ComposantRemuneration.values.fold(0.0, (s, c) => s + montantDe(c));
 
   /// Assiette **brute** d'une branche, avant minimum, plafond et abattement.
   ///
@@ -214,8 +213,8 @@ class ComposantsRemuneration {
 
   /// Les sept assiettes brutes, pour inspection ou affichage.
   Map<BrancheCotisation, double> get assiettesBrutes => {
-        for (final b in BrancheCotisation.values) b: assietteBrute(b),
-      };
+    for (final b in BrancheCotisation.values) b: assietteBrute(b),
+  };
 
   ComposantsRemuneration copyWith({
     double? salaireBase,
@@ -224,18 +223,16 @@ class ComposantsRemuneration {
     double? majorationHeuresSupplementaires,
     double? gratificationsParticipationsAvantages,
     double? chomage,
-  }) =>
-      ComposantsRemuneration(
-        salaireBase: salaireBase ?? this.salaireBase,
-        complementsMensuelsEspeces:
-            complementsMensuelsEspeces ?? this.complementsMensuelsEspeces,
-        heuresSupplementaires:
-            heuresSupplementaires ?? this.heuresSupplementaires,
-        majorationHeuresSupplementaires: majorationHeuresSupplementaires ??
-            this.majorationHeuresSupplementaires,
-        gratificationsParticipationsAvantages:
-            gratificationsParticipationsAvantages ??
-                this.gratificationsParticipationsAvantages,
-        chomage: chomage ?? this.chomage,
-      );
+  }) => ComposantsRemuneration(
+    salaireBase: salaireBase ?? this.salaireBase,
+    complementsMensuelsEspeces:
+        complementsMensuelsEspeces ?? this.complementsMensuelsEspeces,
+    heuresSupplementaires: heuresSupplementaires ?? this.heuresSupplementaires,
+    majorationHeuresSupplementaires:
+        majorationHeuresSupplementaires ?? this.majorationHeuresSupplementaires,
+    gratificationsParticipationsAvantages:
+        gratificationsParticipationsAvantages ??
+        this.gratificationsParticipationsAvantages,
+    chomage: chomage ?? this.chomage,
+  );
 }

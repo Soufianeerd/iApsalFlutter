@@ -82,7 +82,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ratePct => 'النسبة (%)';
 
   @override
-  String get taxCreditCISP => 'ائتمان ضريبي (CISP)';
+  String get taxCreditCIS => 'ائتمان ضريبي (CIS)';
 
   @override
   String get taxCreditCIM => 'ائتمان ضريبي (CIM)';

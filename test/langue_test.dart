@@ -16,8 +16,21 @@ void main() {
       expect(languesDisponibles.length, 10);
       final codes = languesDisponibles.map((l) => l.code).toSet();
       expect(codes.length, 10);
-      expect(codes, containsAll(
-          ['fr', 'de', 'lb', 'en', 'pt', 'it', 'es', 'ru', 'zh', 'ar']));
+      expect(
+        codes,
+        containsAll([
+          'fr',
+          'de',
+          'lb',
+          'en',
+          'pt',
+          'it',
+          'es',
+          'ru',
+          'zh',
+          'ar',
+        ]),
+      );
     });
 
     test('L1 — chaque langue a une traduction RÉELLE, pas un repli', () {
@@ -28,12 +41,19 @@ void main() {
         final l = LibellesResultat.pourLangue(langue.code);
         expect(l.salaireNet, isNotEmpty, reason: langue.code);
         expect(l.coutEmployeur, isNotEmpty, reason: langue.code);
-        expect(l.mentionPerimetre.length, greaterThan(100),
-            reason: 'mention de périmètre trop courte : ${langue.code}');
+        expect(
+          l.mentionPerimetre.length,
+          greaterThan(100),
+          reason: 'mention de périmètre trop courte : ${langue.code}',
+        );
         final precedent = vus[l.salaireNet];
-        expect(precedent, isNull,
-            reason: '${langue.code} partage le libellé de $precedent '
-                '— repli au lieu d\'une traduction');
+        expect(
+          precedent,
+          isNull,
+          reason:
+              '${langue.code} partage le libellé de $precedent '
+              '— repli au lieu d\'une traduction',
+        );
         vus[l.salaireNet] = langue.code;
       }
     });
@@ -55,26 +75,36 @@ void main() {
     });
 
     test('L2 — sans choix, la langue du système s\'applique', () {
-      expect(PreferencesLangue.resoudre(null, const Locale('zh')),
-          const Locale('zh'));
+      expect(
+        PreferencesLangue.resoudre(null, const Locale('zh')),
+        const Locale('zh'),
+      );
     });
 
     test('L2 — une langue système non traduite retombe sur le français', () {
-      expect(PreferencesLangue.resoudre(null, const Locale('ja')),
-          const Locale('fr'));
+      expect(
+        PreferencesLangue.resoudre(null, const Locale('ja')),
+        const Locale('fr'),
+      );
       expect(PreferencesLangue.resoudre(null, null), const Locale('fr'));
     });
 
     test('L2 — le code pays est ignoré : pt_BR donne pt, pas français', () {
-      expect(PreferencesLangue.resoudre(null, const Locale('pt', 'BR')),
-          const Locale('pt'));
-      expect(PreferencesLangue.resoudre(null, const Locale('zh', 'Hant')),
-          const Locale('zh'));
+      expect(
+        PreferencesLangue.resoudre(null, const Locale('pt', 'BR')),
+        const Locale('pt'),
+      );
+      expect(
+        PreferencesLangue.resoudre(null, const Locale('zh', 'Hant')),
+        const Locale('zh'),
+      );
     });
 
     test('L2 — un choix invalide ne casse pas la résolution', () {
-      expect(PreferencesLangue.resoudre(const Locale('xx'), const Locale('de')),
-          const Locale('de'));
+      expect(
+        PreferencesLangue.resoudre(const Locale('xx'), const Locale('de')),
+        const Locale('de'),
+      );
     });
   });
 
@@ -89,8 +119,11 @@ void main() {
 
       final p2 = PreferencesLangue();
       await p2.charger();
-      expect(p2.choix, const Locale('ru'),
-          reason: 'la préférence doit survivre au redémarrage');
+      expect(
+        p2.choix,
+        const Locale('ru'),
+        reason: 'la préférence doit survivre au redémarrage',
+      );
     });
 
     test('L3 — revenir à l\'automatique efface le choix persisté', () async {
@@ -115,9 +148,13 @@ void main() {
       SharedPreferences.setMockInitialValues({'langue_choisie': 'ja'});
       final p = PreferencesLangue();
       await p.charger();
-      expect(p.automatique, isTrue,
-          reason: 'une langue retirée du catalogue ne doit pas bloquer '
-              'le démarrage');
+      expect(
+        p.automatique,
+        isTrue,
+        reason:
+            'une langue retirée du catalogue ne doit pas bloquer '
+            'le démarrage',
+      );
     });
   });
 
@@ -125,20 +162,23 @@ void main() {
     Future<PreferencesLangue> ouvrir(WidgetTester t, {Locale? locale}) async {
       final prefs = PreferencesLangue();
       await prefs.charger();
-      await t.pumpWidget(MaterialApp(
-        locale: locale ?? const Locale('fr'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          DelegueMaterialLb(),
-          DelegueCupertinoLb(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales:
-            languesDisponibles.map((l) => l.locale).toList(growable: false),
-        home: LanguePage(preferences: prefs),
-      ));
+      await t.pumpWidget(
+        MaterialApp(
+          locale: locale ?? const Locale('fr'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            DelegueMaterialLb(),
+            DelegueCupertinoLb(),
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: languesDisponibles
+              .map((l) => l.locale)
+              .toList(growable: false),
+          home: LanguePage(preferences: prefs),
+        ),
+      );
       await t.pumpAndSettle();
       return prefs;
     }
@@ -155,19 +195,24 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    testWidgets('L4 — les 10 langues et l\'option automatique sont offertes',
-        (t) async {
+    testWidgets('L4 — les 10 langues et l\'option automatique sont offertes', (
+      t,
+    ) async {
       await ouvrir(t);
       expect(find.byKey(const Key('langueAutomatique')), findsOneWidget);
       for (final langue in languesDisponibles) {
         await versLangue(t, langue.code);
-        expect(find.byKey(Key('langue_${langue.code}')), findsOneWidget,
-            reason: langue.code);
+        expect(
+          find.byKey(Key('langue_${langue.code}')),
+          findsOneWidget,
+          reason: langue.code,
+        );
       }
     });
 
-    testWidgets('L4 — sélectionner une langue met à jour la préférence',
-        (t) async {
+    testWidgets('L4 — sélectionner une langue met à jour la préférence', (
+      t,
+    ) async {
       final prefs = await ouvrir(t);
       await t.tap(find.byKey(const Key('langue_de')));
       await t.pumpAndSettle();
@@ -188,10 +233,12 @@ void main() {
     testWidgets('L4 — l\'arabe s\'affiche de droite à gauche', (t) async {
       await ouvrir(t, locale: const Locale('ar'));
       await versLangue(t, 'ar');
-      final texte = t.widget<Text>(find.descendant(
-        of: find.byKey(const Key('langue_ar')),
-        matching: find.byType(Text),
-      ));
+      final texte = t.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('langue_ar')),
+          matching: find.byType(Text),
+        ),
+      );
       expect(texte.textDirection, TextDirection.rtl);
       expect(languesDroiteAGauche, contains('ar'));
     });
@@ -202,8 +249,7 @@ void main() {
         expect(t.takeException(), isNull, reason: langue.code);
         // Le nom natif de la langue affichée doit être atteignable.
         await versLangue(t, langue.code);
-        expect(find.text(langue.nomNatif), findsWidgets,
-            reason: langue.code);
+        expect(find.text(langue.nomNatif), findsWidgets, reason: langue.code);
       }
     });
   });

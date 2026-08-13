@@ -9,4 +9,5 @@ typedef Horloge = DateTime Function();
 DateTime horlogeSysteme() => DateTime.now();
 
 /// Horloge figee, pour les tests.
-Horloge horlogeFigee(DateTime instant) => () => instant;
+Horloge horlogeFigee(DateTime instant) =>
+    () => instant;

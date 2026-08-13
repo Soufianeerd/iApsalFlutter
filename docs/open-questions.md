@@ -1,108 +1,58 @@
 # Questions ouvertes
 
+**13 août 2026**
+
 Uniquement les points **réellement non résolus**. Ce qui a été tranché sur
-source officielle est parti dans `regulatory-sources.md`.
+source officielle est parti dans
+[`REGULATORY_COMPLIANCE_MATRIX.md`](REGULATORY_COMPLIANCE_MATRIX.md).
 
 ---
 
-## Q1 · Troncature des cotisations au millième — RÉSOLUE EN PORTÉE
+## Q1 · Barème des rémunérations non périodiques, transcription complète
 
 | | |
 |---|---|
-| **Question** | Le CCSS prescrit-il une troncature des cotisations à 0,001 € ? |
-| **Statut** | `APSAL_LEGACY_COMPAT` sur l'origine · **effet prouvé nul** |
-| **Recherche menée** | CCSS — paramètres sociaux, assiettes de cotisation, rémunération du secteur privé ; Legilux ; Guichet. Occurrences « millième », « arrondi » |
-| **Sources consultées** | ccss.public.lu/fr/assiettes-cotisation.html, ccss.public.lu/fr/parametres-sociaux.html |
-| **Impact** | **Nul.** 4 500 000 combinaisons vérifiées, zéro écart avec un arrondi commercial direct. Démonstration : l'arrondi au centime ne dépend que du chiffre des millièmes, que la troncature conserve |
-| **Action** | **Aucune.** Ne pas introduire de mode « légal » distinct : il ne changerait aucun montant. Conserver le statut `APSAL_LEGACY_COMPAT` et le groupe de tests AC |
+| **Question** | La table complète du Mémorial A n° 590 du 24/12/2024 |
+| **Statut** | `OFFICIAL_ADMINISTRATIVE_RULE` sur la règle, transcription **partielle** |
+| **État actuel** | une cellule transcrite et testée ; `taux()` retourne `null` — jamais 0 — pour les cellules absentes |
+| **Impact** | limite le champ couvert. **Ne fausse aucun calcul** : une cellule inconnue est signalée, pas devinée |
+| **Action** | transcrire la table complète depuis le Mémorial |
 
 ---
 
-## Q2 · Mécanique exacte du plancher de 33 % sans fiche de retenue
-
-| | |
-|---|---|
-| **Question** | « Le taux ne peut être inférieur à 33 % » : plancher sur le taux effectif, ou taux fixe de 33 % ? |
-| **Statut** | Principe `OFFICIAL_ADMINISTRATIVE_RULE`, mécanique `INFERENCE` |
-| **Recherche menée** | Guichet.lu, page « Retenue d'impôt sur les salaires » (modifiée le 09/01/2025) |
-| **Ce qui est confirmé** | Classe 1, et un taux qui ne peut descendre sous 33 % |
-| **Ce qui ne l'est pas** | Si l'impôt vaut `max(barème classe 1 ; 33 % × base)` ou simplement `33 % × base` |
-| **Impact** | Bloque l'implémentation de `TaxCardMode.noValidTaxCard` (étape 9) |
-| **Action** | Consulter la circulaire ACD relative à l'art. 136 L.I.R. avant codage |
-
----
-
-## Q3 · Statut du CIC période par période
-
-| | |
-|---|---|
-| **Question** | Le CIC de 2023 était-il promulgué, et sous quelle forme ? |
-| **Statut** | `UNCONFIRMED` |
-| **Ce qui est fait** | Statut `projet` appliqué uniformément — la valeur la plus prudente |
-| **Impact** | Aucun sur 2026. Les périodes antérieures portent peut-être un statut trop prudent |
-| **Action** | Legilux, recherche du texte instituant le CIC 2023 |
-
----
-
-## Q4 · Matrice composant × branche de cotisation
-
-| | |
-|---|---|
-| **Question** | Quels éléments de rémunération entrent dans quelle branche ? |
-| **Statut** | `UNCONFIRMED` — **la page CCSS attendue n'a pas répondu** |
-| **Recherche menée** | ccss.public.lu/fr/employeurs/secteur-prive/remuneration.html — **la récupération n'a rien renvoyé** le 11/08/2026 |
-| **Impact** | **Bloque l'étape 6.** Sans cette matrice, décomposer le brut serait cosmétique : tous les composants iraient dans les mêmes assiettes, ce qui est précisément l'erreur à éviter |
-| **Action** | Récupérer la page par un autre moyen, ou l'avis officiel aux employeurs du CCSS. Ne rien coder tant que la matrice n'est pas lue |
-
-Une matrice a été transmise en seconde main. Elle est plausible et cohérente
-avec ce que dit le CCSS sur la dépendance, mais **elle n'a pas été vérifiée à
-la source** et n'est donc pas encodée.
-
----
-
-## Q5 · Barème des rémunérations non périodiques
-
-| | |
-|---|---|
-| **Question** | Formules officielles du régime non périodique |
-| **Statut** | Existence `OFFICIAL_ADMINISTRATIVE_RULE`, contenu `UNCONFIRMED` |
-| **Ce qui est confirmé** | L'ACD publie un barème distinct pour les rémunérations non périodiques |
-| **Ce qui ne l'est pas** | Les formules elles-mêmes, non consultées |
-| **Impact** | Bloque le traitement séparé périodique / non périodique |
-| **Action** | impotsdirects.public.lu/baremes — télécharger et transcrire |
-
----
-
-## Q6 · Régularisation annuelle CIS / CI-CO2
-
-| | |
-|---|---|
-| **Question** | Procédure exacte de la rémunération annuelle présumée et de la régularisation |
-| **Statut** | Existence `OFFICIAL_ADMINISTRATIVE_RULE`, contenu `UNCONFIRMED` |
-| **Ce qui est confirmé** | Une circulaire ACD relative à l'art. 154quater L.I.R. traite le sujet et contient des exemples chiffrés |
-| **Ce qui ne l'est pas** | Le détail de la procédure, non consulté |
-| **Impact** | Bloque l'étape 10. Suppose par ailleurs un modèle multi-périodes — **changement d'échelle du produit** |
-| **Action** | Lire la circulaire, en extraire les exemples comme oracles |
-
----
-
-## Q7 · Police CJK du PDF
+## Q2 · Police CJK du PDF
 
 | | |
 |---|---|
 | **Question** | Embarquer le chinois ? |
-| **Statut** | Décision produit, pas réglementaire |
-| **Contrainte technique** | Noto Sans CJK SC Regular ≈ 15,7 Mo. Le dépôt `notofonts/noto-cjk` ne le publie qu'en **OTF/CFF** ; `pw.Font.ttf()` attend du TrueType. **La compatibilité n'est pas acquise et doit être testée avant de télécharger 16 Mo** |
-| **Impact** | Le PDF en chinois reste illisible. Aucun effet sur les calculs |
-| **Action** | Vérifier d'abord que le paquet `pdf` accepte un OTF CFF, ou trouver une variante TTF |
+| **Statut** | décision produit, pas réglementaire |
+| **Contrainte** | Noto Sans CJK SC pèse environ 15,7 Mo, contre 1,7 Mo pour les neuf autres langues réunies. Le dépôt officiel ne le publie qu'en OTF/CFF, quand `pw.Font.ttf()` attend du TrueType |
+| **Impact** | PDF chinois illisible. Aucun effet sur les calculs |
+| **Action** | vérifier d'abord que le paquet `pdf` accepte un OTF/CFF, avant de télécharger 16 Mo |
 
 ---
 
-## Q8 · Conformité juridique de l'exclusion du CIE du net
+## Q3 · Crédit d'impôt monoparental
 
 | | |
 |---|---|
-| **Question** | Le CIE doit-il être ajouté au net ? |
-| **Statut** | `UNCONFIRMED` — inchangé depuis le début de l'audit |
-| **Ce qui est fait** | Parité avec le Swift : calculé, non ajouté |
-| **Action** | Source officielle requise avant toute modification |
+| **Question** | Implémenter l'article 154*ter* ? |
+| **Statut** | non implémenté |
+| **État actuel** | l'interrupteur qui l'annonçait a été retiré — il ne faisait rien, ni ici ni dans l'application iOS. Les champs `bCalculCIM` et `dCIM` restent au modèle, et l'affichage conditionnel est conservé |
+| **Impact** | fonctionnalité absente, clairement annoncée comme telle |
+| **Action** | transcrire l'art. 154*ter* depuis une source officielle, puis brancher |
+
+---
+
+## Questions closes depuis la version précédente
+
+| Ancienne question | Résolution |
+|---|---|
+| Troncature des cotisations au millième | effet prouvé nul sur 4,5 M de combinaisons. Conservée, statut `APSAL_LEGACY_COMPAT` |
+| Mécanique du plancher de 33 % | résolue : l'arrondi au dixième d'euro étant monotone, l'ordre avec le `max` est indifférent. Test `NF07` |
+| Statut du CIC 2023 | résolu : loi du 5 juillet 2023, année d'imposition 2023 entière, avec bonification rétroactive de janvier à juillet. `LEGAL_CONFIRMED` |
+| Matrice composant × branche | résolue : 42 cellules transcrites de la table CCSS, testées |
+| Régularisation annuelle CIS / CI-CO2 | résolue : circulaire L.I.R. 154*quater*/1 du 12/03/2025, 36 points reproduits |
+| CIE ajouté au net | **résolu** : art. 154*septies* L.I.R., le crédit est dû et doit être bonifié. Le Swift le calculait sans l'ajouter — corrigé, fenêtres 07-12/2022 et 01-03/2023 |
+| Seuil de 150 h de l'abattement dépendance | résolu : proratisation uniquement sous 150 h. Le moteur Flutter était déjà conforme |
+| Taux patronaux 2026 | résolus : table CCSS du 29/05/2026, double transcription vérifiée |

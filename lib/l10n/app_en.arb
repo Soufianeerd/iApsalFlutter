@@ -24,7 +24,7 @@
     "otherClass": "Other (1a)",
     "manualRate": "Manual rate",
     "ratePct": "Rate (%)",
-    "taxCreditCISP": "Tax credit (CISP)",
+    "taxCreditCIS": "Tax credit (CIS)",
     "taxCreditCIM": "Tax credit (CIM)",
     "taxCreditCIE": "Tax credit (CIE)",
     "employerParts": "Employer Contributions",

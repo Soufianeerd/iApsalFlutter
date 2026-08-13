@@ -102,8 +102,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulation limitée à une rémunération mensuelle ordinaire, pour un salarié affilié au CCSS luxembourgeois employé par une entreprise privée luxembourgeoise. Non couverts : frontalier avec ventilation fiscale, télétravail international, full remote depuis l'étranger, régime impatrié, fiche additionnelle, secteur public, employeurs multiples, revenus non périodiques, heures supplémentaires, treizième mois, absence de fiche de retenue, entrée ou sortie en cours de mois.",
     valeurTotale: 'Valeur totale (avantage en nature compris)',
-    definitionCoutEmployeur: "= brut + cotisations patronales (décaissement de l'employeur)",
-    definitionValeurTotale: "= brut + avantages en nature + cotisations patronales",
+    definitionCoutEmployeur:
+        "= brut + cotisations patronales (décaissement de l'employeur)",
+    definitionValeurTotale:
+        "= brut + avantages en nature + cotisations patronales",
   );
 
   static const LibellesResultat _en = LibellesResultat(
@@ -135,8 +137,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulation limited to ordinary monthly pay, for an employee affiliated to the Luxembourg CCSS and employed by a Luxembourg private company. Not covered: cross-border workers with tax apportionment, international remote work, full remote from abroad, impatriate regime, additional tax card, public sector, multiple employers, non-periodic income, overtime, thirteenth month, missing tax card, mid-month start or end.",
     valeurTotale: 'Total value (benefit in kind included)',
-    definitionCoutEmployeur: "= gross + employer contributions (employer cash outlay)",
-    definitionValeurTotale: "= gross + benefits in kind + employer contributions",
+    definitionCoutEmployeur:
+        "= gross + employer contributions (employer cash outlay)",
+    definitionValeurTotale:
+        "= gross + benefits in kind + employer contributions",
   );
 
   static const LibellesResultat _de = LibellesResultat(
@@ -168,7 +172,8 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulation beschränkt auf ein gewöhnliches Monatsentgelt, für einen bei der luxemburgischen CCSS versicherten Arbeitnehmer eines luxemburgischen Privatunternehmens. Nicht abgedeckt: Grenzgänger mit steuerlicher Aufteilung, internationale Telearbeit, Full Remote aus dem Ausland, Impatriate-Regelung, Zusatzsteuerkarte, öffentlicher Dienst, mehrere Arbeitgeber, nicht periodische Bezüge, Überstunden, dreizehnter Monat, fehlende Steuerkarte, Ein- oder Austritt im laufenden Monat.",
     valeurTotale: 'Gesamtwert (Sachbezug inbegriffen)',
-    definitionCoutEmployeur: "= Brutto + Arbeitgeberbeiträge (Auszahlung des Arbeitgebers)",
+    definitionCoutEmployeur:
+        "= Brutto + Arbeitgeberbeiträge (Auszahlung des Arbeitgebers)",
     definitionValeurTotale: "= Brutto + Sachbezüge + Arbeitgeberbeiträge",
   );
 
@@ -201,7 +206,8 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulatioun limitéiert op eng gewéinlech Mounts-Verguutung, fir e Salarié deen bei der lëtzebuerger CCSS ugeschloss ass a bei enger lëtzebuerger Privatfirma schafft. Net ofgedeckt: Frontalier mat steierlecher Opdeelung, internationalen Teletravail, Full Remote aus dem Ausland, Impatriate-Regime, zousätzlech Steierkaart, ëffentleche Secteur, méi Patronen, net periodesch Akommes, Iwwerstonnen, dräizéngte Mount, feelend Steierkaart, Antrëtt oder Austrëtt am Laf vum Mount.",
     valeurTotale: 'Gesamtwäert (Naturalvirdeel abegraff)',
-    definitionCoutEmployeur: "= brutto + Patronscotisatiounen (Ausgab vum Patron)",
+    definitionCoutEmployeur:
+        "= brutto + Patronscotisatiounen (Ausgab vum Patron)",
     definitionValeurTotale: "= brutto + Naturvirdeeler + Patronscotisatiounen",
   );
 
@@ -234,8 +240,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulación limitada a una retribución mensual ordinaria, para un trabajador afiliado al CCSS luxemburgués y empleado por una empresa privada luxemburguesa. No cubiertos: trabajador transfronterizo con reparto fiscal, teletrabajo internacional, trabajo totalmente remoto desde el extranjero, régimen de impatriados, ficha adicional, sector público, varios empleadores, ingresos no periódicos, horas extraordinarias, decimotercera paga, ausencia de ficha de retención, incorporación o baja a mitad de mes.",
     valeurTotale: "Valor total (retribución en especie incluida)",
-    definitionCoutEmployeur: "= bruto + cotizaciones del empleador (desembolso del empleador)",
-    definitionValeurTotale: "= bruto + retribución en especie + cotizaciones del empleador",
+    definitionCoutEmployeur:
+        "= bruto + cotizaciones del empleador (desembolso del empleador)",
+    definitionValeurTotale:
+        "= bruto + retribución en especie + cotizaciones del empleador",
   );
 
   static const LibellesResultat _it = LibellesResultat(
@@ -267,8 +275,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulazione limitata a una retribuzione mensile ordinaria, per un lavoratore iscritto al CCSS lussemburghese e assunto da un'impresa privata lussemburghese. Non coperti: lavoratore frontaliero con ripartizione fiscale, telelavoro internazionale, lavoro interamente da remoto dall'estero, regime degli impatriati, scheda aggiuntiva, settore pubblico, datori di lavoro multipli, redditi non periodici, straordinari, tredicesima, assenza di scheda di ritenuta, assunzione o cessazione in corso di mese.",
     valeurTotale: "Valore totale (fringe benefit incluso)",
-    definitionCoutEmployeur: "= lordo + contributi del datore di lavoro (esborso del datore)",
-    definitionValeurTotale: "= lordo + fringe benefit + contributi del datore di lavoro",
+    definitionCoutEmployeur:
+        "= lordo + contributi del datore di lavoro (esborso del datore)",
+    definitionValeurTotale:
+        "= lordo + fringe benefit + contributi del datore di lavoro",
   );
 
   static const LibellesResultat _pt = LibellesResultat(
@@ -300,8 +310,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Simulação limitada a uma remuneração mensal ordinária, para um trabalhador inscrito no CCSS luxemburguês e empregado por uma empresa privada luxemburguesa. Não abrangidos: trabalhador transfronteiriço com repartição fiscal, teletrabalho internacional, trabalho totalmente remoto a partir do estrangeiro, regime de impatriados, ficha adicional, setor público, vários empregadores, rendimentos não periódicos, horas extraordinárias, décimo terceiro mês, ausência de ficha de retenção, entrada ou saída a meio do mês.",
     valeurTotale: "Valor total (benefício em espécie incluído)",
-    definitionCoutEmployeur: "= bruto + contribuições da entidade patronal (desembolso do empregador)",
-    definitionValeurTotale: "= bruto + benefícios em espécie + contribuições da entidade patronal",
+    definitionCoutEmployeur:
+        "= bruto + contribuições da entidade patronal (desembolso do empregador)",
+    definitionValeurTotale:
+        "= bruto + benefícios em espécie + contribuições da entidade patronal",
   );
 
   static const LibellesResultat _ru = LibellesResultat(
@@ -333,8 +345,10 @@ class LibellesResultat {
     mentionPerimetre:
         "Расчёт ограничен обычным месячным вознаграждением работника, застрахованного в люксембургском CCSS и нанятого люксембургской частной компанией. Не охвачены: приграничный работник с налоговым распределением, международная удалённая работа, полностью удалённая работа из-за рубежа, режим для прибывающих специалистов, дополнительная карточка, государственный сектор, несколько работодателей, непериодические доходы, сверхурочные, тринадцатая зарплата, отсутствие налоговой карточки, приём или увольнение в середине месяца.",
     valeurTotale: "Общая стоимость (включая натуральное вознаграждение)",
-    definitionCoutEmployeur: "= брутто + взносы работодателя (расход работодателя)",
-    definitionValeurTotale: "= брутто + натуральное вознаграждение + взносы работодателя",
+    definitionCoutEmployeur:
+        "= брутто + взносы работодателя (расход работодателя)",
+    definitionValeurTotale:
+        "= брутто + натуральное вознаграждение + взносы работодателя",
   );
 
   static const LibellesResultat _zh = LibellesResultat(
@@ -399,8 +413,10 @@ class LibellesResultat {
     mentionPerimetre:
         "محاكاة تقتصر على أجر شهري عادي لأجير منخرط في الضمان الاجتماعي اللوكسمبورغي CCSS ويعمل لدى شركة خاصة لوكسمبورغية. غير مشمول: العامل الحدودي مع توزيع ضريبي، العمل عن بُعد الدولي، العمل عن بُعد كليًا من الخارج، نظام الوافدين، بطاقة إضافية، القطاع العام، تعدد أرباب العمل، الدخل غير الدوري، الساعات الإضافية، الشهر الثالث عشر، غياب بطاقة الاقتطاع، الالتحاق أو المغادرة في منتصف الشهر.",
     valeurTotale: "القيمة الإجمالية (شاملة المزايا العينية)",
-    definitionCoutEmployeur: "= الأجر الإجمالي + اشتراكات رب العمل (ما يدفعه رب العمل فعليًا)",
-    definitionValeurTotale: "= الأجر الإجمالي + المزايا العينية + اشتراكات رب العمل",
+    definitionCoutEmployeur:
+        "= الأجر الإجمالي + اشتراكات رب العمل (ما يدفعه رب العمل فعليًا)",
+    definitionValeurTotale:
+        "= الأجر الإجمالي + المزايا العينية + اشتراكات رب العمل",
   );
 
   static const Map<String, LibellesResultat> _parLangue = {
@@ -422,6 +438,5 @@ class LibellesResultat {
   }
 
   /// Variante utilisable hors arbre de widgets (génération PDF).
-  static LibellesResultat pourLangue(String code) =>
-      _parLangue[code] ?? _fr;
+  static LibellesResultat pourLangue(String code) => _parLangue[code] ?? _fr;
 }

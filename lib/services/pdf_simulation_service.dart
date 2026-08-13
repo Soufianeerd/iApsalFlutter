@@ -67,9 +67,9 @@ class PdfSimulationService {
   /// [themePourLangue].
   static const Map<String, List<String>> famillesPourLangue =
       <String, List<String>>{
-    'ru': ['NotoSans'], // latin + cyrillique dans un seul fichier
-    'ar': ['NotoSansArabic', 'NotoSans'], // arabe, puis latin en secours
-  };
+        'ru': ['NotoSans'], // latin + cyrillique dans un seul fichier
+        'ar': ['NotoSansArabic', 'NotoSans'], // arabe, puis latin en secours
+      };
 
   /// Cache des polices deja chargees.
   ///
@@ -108,7 +108,9 @@ class PdfSimulationService {
     final principale = familles.first;
     final secours = <pw.Font>[];
     for (final f in familles.skip(1)) {
-      secours..add(await _police('$f-Regular'))..add(await _police('$f-Bold'));
+      secours
+        ..add(await _police('$f-Regular'))
+        ..add(await _police('$f-Bold'));
     }
 
     return pw.ThemeData.withFont(
@@ -197,10 +199,8 @@ class PdfSimulationService {
               ),
               _ligne("CISSM :", salaire.dCISSM, indent: true),
               _ligne("${lib.creditImpot} :", salaire.dCI, indent: true),
-              if (salaire.dCIE > 0)
-                _ligne("CIE :", salaire.dCIE, indent: true),
-              if (salaire.dCIM > 0)
-                _ligne("CIM :", salaire.dCIM, indent: true),
+              if (salaire.dCIE > 0) _ligne("CIE :", salaire.dCIE, indent: true),
+              if (salaire.dCIM > 0) _ligne("CIM :", salaire.dCIM, indent: true),
               // CI-CO2 et CIC etaient exclusifs : a partir de 2024 seul le
               // CI-CO2 s'affichait, et le CIC — bien qu'ajoute au net —
               // restait invisible. Le total du document ne se verifiait donc
@@ -208,8 +208,7 @@ class PdfSimulationService {
               // qu'ils sont non nuls.
               if (salaire.dCICO2 > 0)
                 _ligne("CI-CO2 :", salaire.dCICO2, indent: true),
-              if (salaire.dCIC > 0)
-                _ligne("CIC :", salaire.dCIC, indent: true),
+              if (salaire.dCIC > 0) _ligne("CIC :", salaire.dCIC, indent: true),
 
               pw.Divider(),
               _ligne(
@@ -239,8 +238,9 @@ class PdfSimulationService {
                   color: PdfColors.purple800,
                 ),
               ),
-              for (final ligne in salaire.lignes
-                  .where((l) => l.nature == NatureCotisation.patronale))
+              for (final ligne in salaire.lignes.where(
+                (l) => l.nature == NatureCotisation.patronale,
+              ))
                 _ligne(
                   "${ligne.libelle} (${ligne.tauxLibelle} %) :",
                   ligne.montant,
@@ -283,8 +283,10 @@ class PdfSimulationService {
 
               pw.Spacer(),
               pw.Text(
-                assainir("(c) Proximus NXT Apsal - ${lib.periodeReglementaire} : "
-                    "${salaire.libellePeriode}"),
+                assainir(
+                  "(c) Proximus NXT Apsal - ${lib.periodeReglementaire} : "
+                  "${salaire.libellePeriode}",
+                ),
                 textAlign: pw.TextAlign.center,
                 style: const pw.TextStyle(color: PdfColors.red, fontSize: 10),
               ),
@@ -318,7 +320,7 @@ class PdfSimulationService {
     return pdf.save();
   }
 
-pw.Widget _ligne(
+  pw.Widget _ligne(
     String label,
     double valeur, {
     bool isBold = false,

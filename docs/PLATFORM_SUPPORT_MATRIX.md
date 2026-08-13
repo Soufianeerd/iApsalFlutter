@@ -1,78 +1,102 @@
 # Matrice des plateformes
 
-**11 août 2026**
+**13 août 2026** — état **mesuré**, journal `validation-20260813-100436.log`.
 
-> **Distinction essentielle.** Flutter *sait* cibler Android, iOS, Web,
-> macOS, Windows et Linux. Cela ne veut pas dire qu'iApsal a été *validé* sur
-> ces six plateformes. Ce document ne dit que ce qui a été réellement fait.
+> **Distinction essentielle.** Flutter *sait* cibler Android, iOS, Web, macOS,
+> Windows et Linux. Cela ne veut pas dire qu'iApsal a été *validé* sur ces six
+> plateformes. Ce document ne dit que ce qui a été réellement produit.
 
 ## Légende
 
 | Statut | Signification |
 |---|---|
-| `SUPPORTED_BY_FLUTTER` | Flutter cible cette plateforme |
-| `PROJECT_CONFIGURED` | le dossier de plateforme existe dans le dépôt |
-| `BUILT` | un artefact a été produit |
-| `TESTED` | l'application a été exécutée et éprouvée |
-| `BLOCKED` | bloqué, avec la cause |
+| `BUILT` | un artefact a été produit, et sa taille est connue |
+| `BUILD_FAILED` | la compilation a été tentée et a échoué |
+| `NOT_ATTEMPTED` | non tenté, faute d'environnement |
+| `PROJECT_CONFIGURED` | le dossier de plateforme existe |
 
 ---
 
 ## État réel
 
-| Plateforme | Flutter | Projet | Compilé | Testé | PDF | Statut |
-|---|---|---|---|---|---|---|
-| **Android** | ✅ | ✅ | ✅ APK 54 Mo | partiel | ✅ | `BUILT` — signature de production manquante |
-| **Web** | ✅ | ✅ | ✅ `build/web` | partiel | ✅ | `BUILT` |
-| **iOS** | ✅ | ✅ | ❌ | ❌ | — | `BLOCKED` |
-| **macOS** | ✅ | ✅ | non tenté | ❌ | — | `PROJECT_CONFIGURED` |
-| **Windows** | ✅ | ✅ | non tenté | ❌ | — | `PROJECT_CONFIGURED` |
-| **Linux** | ✅ | ✅ | non tenté | ❌ | — | `PROJECT_CONFIGURED` |
+| Plateforme | Projet | Compilé | Artefact | Statut |
+|---|---|---|---|---|
+| **Android — AAB** | ✅ | ✅ | 46,0 Mo | `BUILT` — signature de production manquante |
+| **Android — APK** | ✅ | ✅ | 57,8 Mo | `BUILT` |
+| **Web** | ✅ | ✅ | `build/web` | `BUILT` |
+| **macOS** | ✅ | ❌ | — | `BUILD_FAILED` — Xcode incomplet |
+| **iOS** | ✅ | — | — | `NOT_ATTEMPTED` — Xcode et CocoaPods absents |
+| **Windows** | ✅ | — | — | `NOT_ATTEMPTED` |
+| **Linux** | ✅ | — | — | `NOT_ATTEMPTED` |
 
-Les **311 tests** sont indépendants de la plateforme : ils s'exécutent sur la
+Les **622 tests** sont indépendants de la plateforme : ils s'exécutent sur la
 machine de développement et couvrent le moteur, les écrans et le PDF.
 
 ---
 
 ## Blocages, cause par cause
 
-### iOS — `BLOCKED`
+### Web — `BUILT`
 
-`flutter doctor` signale une installation Xcode incomplète et l'absence de
-CocoaPods. Un compte Apple Developer et un Bundle Identifier enregistré dans
-App Store Connect sont par ailleurs nécessaires.
+Compilé le 13/08/2026, après purge du cache de build.
 
-**Pour débloquer :** compléter Xcode, installer CocoaPods, fournir le compte
-Apple et l'identifiant définitif.
+Un premier essai avait échoué : le registrant de greffons web, fichier
+**généré** dans `.dart_tool/flutter_build/<hash>/web_plugin_registrant.dart`,
+importait encore `image_picker_for_web` et `flutter_inappwebview_web`. Ces
+paquets provenaient de `image_picker` et `youtube_player_flutter`, retirés du
+`pubspec.yaml` parce qu'aucun fichier du projet ne les importait ; le
+registrant mis en cache était antérieur à ce retrait.
 
-### Android — publication `BLOCKED`, compilation `BUILT`
+La leçon vaut pour toute suppression de dépendance : `flutter clean` avant de
+conclure à une régression.
 
-L'APK se construit. Deux obstacles à la publication :
+```bash
+flutter clean && flutter pub get && flutter build web --release
+```
+
+Le contrôle « wasm dry run » de Flutter passe également, ce qui laisse la
+porte ouverte à une compilation WebAssembly.
+
+### macOS — `BUILD_FAILED`
+
+```
+xcrun: error: unable to find utility "xcodebuild"
+```
+
+`flutter doctor` confirme : « Xcode installation is incomplete » et
+« CocoaPods not installed ».
+
+**Déblocage :** installer Xcode complet, puis
+
+```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+sudo xcodebuild -runFirstLaunch
+sudo gem install cocoapods
+```
+
+### iOS — `NOT_ATTEMPTED`
+
+Mêmes prérequis que macOS, plus un compte Apple Developer et un Bundle
+Identifier enregistré dans App Store Connect. Le script ne tente pas la
+compilation tant que la chaîne est absente : l'erreur produite ne dirait rien
+sur le projet.
+
+### Android — publication bloquée, compilation réussie
+
+L'App Bundle et l'APK se construisent. Deux obstacles à la publication :
 
 - `applicationId` vaut `com.example.iapsal_flutter` — Google Play refuse tout
   `com.example.*` ;
-- la configuration release utilise `signingConfigs.getByName("debug")`, avec
-  le commentaire par défaut de Flutter : *« Signing with the debug keys for
-  now »*. Google Play refuse un paquet signé en debug.
+- la configuration release utilise `signingConfigs.getByName("debug")`.
 
-Google Play attend par ailleurs un `.aab`, pas un `.apk`.
+Google Play attend l'`.aab`, qui est produit.
 
-**Pour débloquer :** identifiant définitif, keystore de production hors dépôt,
-`android/key.properties` non versionné.
+### Windows et Linux — `NOT_ATTEMPTED`
 
-### macOS, Windows, Linux — `PROJECT_CONFIGURED`
-
-Les dossiers existent. Aucune compilation n'a été tentée, et **je n'affirmerai
-pas qu'elles fonctionnent sans les avoir produites**. Deux réserves connues :
-
-- les plugins doivent être vérifiés un à un — `printing`, `image_picker`,
-  `url_launcher` et `youtube_player_flutter` n'ont pas la même couverture
-  desktop ;
-- Windows et Linux exigent une machine correspondante ; le développement se
-  fait sur macOS.
-
-**Pour débloquer :** exécuter `flutter build macos --release` localement, et
-prévoir une intégration continue sur trois systèmes pour Windows et Linux.
+Les dossiers existent. Aucune compilation n'a été tentée, et **elles ne sont
+pas annoncées comme fonctionnelles sans avoir été produites**. Trois greffons
+demandent vérification par plateforme : `printing`, `url_launcher`,
+`shared_preferences`.
 
 ---
 
@@ -87,25 +111,16 @@ prévoir une intégration continue sur trois systèmes pour Windows et Linux.
 | Version | `1.0.0+1` | correcte pour une première soumission |
 | Signature Android | clés de debug | ❌ à changer |
 
-Neuf occurrences de `com.example` dans les projets iOS et macOS, une dans le
-Gradle Android.
-
 ---
 
-## Vérifications à exécuter localement
+## Environnement de compilation mesuré
 
-Ces commandes demandent la machine de développement — elles ne peuvent pas
-être lancées depuis l'environnement d'analyse.
-
-```bash
-flutter --version
-flutter doctor -v
-flutter analyze
-flutter test
-
-flutter build appbundle --release --analyze-size
-flutter build apk --release --analyze-size
-flutter build web --release
-flutter build macos --release
-flutter build ipa --release   # nécessite Xcode complet + compte Apple
+```
+Flutter 3.38.3, canal stable
+Dart 3.10.1
+macOS 15.7.4 (24G517) arm64
+Android SDK 36.1.0, build-tools 36.1.0, licences acceptées
+OpenJDK 17.0.18
+Xcode : installation incomplète
+CocoaPods : absent
 ```

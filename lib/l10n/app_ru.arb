@@ -24,7 +24,7 @@
     "otherClass": "Другое (1a)",
     "manualRate": "Ручная ставка",
     "ratePct": "Ставка (%)",
-    "taxCreditCISP": "Налоговый вычет (CISP)",
+    "taxCreditCIS": "Налоговый вычет (CIS)",
     "taxCreditCIM": "Налоговый вычет (CIM)",
     "taxCreditCIE": "Налоговый вычет (CIE)",
     "employerParts": "Взносы работодателя",

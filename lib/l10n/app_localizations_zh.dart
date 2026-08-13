@@ -81,7 +81,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ratePct => '比率 (%)';
 
   @override
-  String get taxCreditCISP => '税收抵免 (CISP)';
+  String get taxCreditCIS => '税收抵免 (CIS)';
 
   @override
   String get taxCreditCIM => '税收抵免 (CIM)';

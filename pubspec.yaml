@@ -15,13 +15,12 @@ dependencies:
   intl: any
   cupertino_icons: ^1.0.8
   url_launcher: ^6.3.2
+  # Aperçu multi-appareils, actif uniquement hors release
+  # (voir `enabled: !kReleaseMode` dans lib/main.dart).
   device_preview: ^1.3.1
   pdf: ^3.12.0
   printing: ^5.14.3
   shared_preferences: ^2.5.5
-  image_picker: ^1.2.2
-  google_generative_ai: ^0.4.7
-  youtube_player_flutter: ^9.1.3
 
 dev_dependencies:
   flutter_test:

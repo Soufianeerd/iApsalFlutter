@@ -83,7 +83,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ratePct => 'Ставка (%)';
 
   @override
-  String get taxCreditCISP => 'Налоговый вычет (CISP)';
+  String get taxCreditCIS => 'Налоговый вычет (CIS)';
 
   @override
   String get taxCreditCIM => 'Налоговый вычет (CIM)';

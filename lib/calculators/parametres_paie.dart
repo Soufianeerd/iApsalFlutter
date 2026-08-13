@@ -101,28 +101,6 @@ class ParametresPaie {
   final double cissmMontantMax;
   final int millesimeCredits;
 
-  /// Force juridique du crédit d'impôt conjoncturel (CIC) pour la période.
-  ///
-  /// **Volontairement uniforme, et volontairement `projet`.**
-  ///
-  /// Le moteur applique aujourd'hui le CIC à *toutes* les périodes, sans
-  /// condition d'année : c'est le comportement du binaire iOS distribué, que
-  /// la migration reproduit. Le fichier `CalculSalaire.swift` fourni, lui, le
-  /// limitait à 2023.
-  ///
-  /// Les formules appliquées sont celles du **projet de loi n° 8775**
-  /// (Resilienzpak 2026), dont l'application prévue court du 01/06/2026 au
-  /// 31/12/2026. Au 11 août 2026 le dossier est toujours « en commission » à
-  /// la Chambre des Députés : **le texte n'est pas promulgué.**
-  ///
-  /// Établir le statut réel période par période — le CIC de 2023 était-il
-  /// promulgué ? sous quelle forme ? — demande une source que je n'ai pas
-  /// consultée. Plutôt que de l'inventer, on retient `projet` partout : c'est
-  /// la valeur la plus prudente, et elle laisse le comportement actuel
-  /// inchangé en mode `apsal`. Voir le point Z7 de
-  /// `SPEC_MOTEUR_PAIE_LUXEMBOURG.md`.
-  final StatutDisposition cicStatut;
-
   const ParametresPaie({
     required this.dateDebut,
     required this.dateFin,
@@ -147,7 +125,6 @@ class ParametresPaie {
     required this.baremeFiscal,
     required this.cissmMontantMax,
     required this.millesimeCredits,
-    this.cicStatut = StatutDisposition.projet,
     this.abattementDependancePublie,
   });
 
@@ -230,9 +207,32 @@ class ReferentielParametres {
   static const double _especesPat = 0.0025;
   static const double _dependance = 0.014;
 
+  /// Onze périodes datées, 2022 → 2026.
+  ///
+  /// **SOURCE UNIQUE DES TAUX ET DES BORNES :** CCSS, « Paramètres sociaux »,
+  /// https://ccss.public.lu/fr/parametres-sociaux.html — page portant la
+  /// mention « Dernière modification le 29.05.2026 », consultée le 13/08/2026.
+  ///
+  /// Chacune des valeurs ci-dessous est transcrite de cette page et vérifiée
+  /// automatiquement par `test/parametres_ccss_test.dart`, qui en contient une
+  /// seconde transcription indépendante. Aucun taux n'est déduit, interpolé
+  /// ni reconduit d'une année sur l'autre.
+  ///
+  /// Deux valeurs surprennent à la lecture et sont pourtant exactes :
+  ///  * mutualité **classes 1 et 2 à 0,01 %** en 2024, contre 0,72 % en 2023 ;
+  ///  * mutualité classe 1 à **0,07 %** en 2025 puis **0,23 %** en 2026.
+  ///
+  /// Le taux de la classe 1 n'a aucune raison d'évoluer régulièrement : il est
+  /// refixé chaque décembre par le conseil d'administration de la Mutualité
+  /// sur le budget de l'exercice suivant. Ne pas le « lisser ».
+  ///
+  /// `tauxAccidentBase` est le **taux unique avant bonus-malus**. La note de
+  /// la table est impérative : ce taux est multiplié par le facteur
+  /// bonus-malus renseigné par l'Association d'assurance accident. Voir
+  /// [tauxAccident] — l'application iOS, elle, ignore ce facteur.
   static final List<ParametresPaie> _table = [
     ParametresPaie(
-      dateDebut: DateTime(2026,6,1),
+      dateDebut: DateTime(2026, 6, 1),
       dateFin: null,
       libellePeriode: 'À partir du 01/06/2026',
       indice: 992.24,
@@ -265,7 +265,7 @@ class ReferentielParametres {
       abattementDependancePublie: 692.83,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2026,1,1),
+      dateDebut: DateTime(2026, 1, 1),
       dateFin: DateTime(2026, 5, 31),
       libellePeriode: 'Du 01/01/2026 au 31/05/2026',
       indice: 968.04,
@@ -293,7 +293,7 @@ class ReferentielParametres {
       millesimeCredits: 2026,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2025,5,1),
+      dateDebut: DateTime(2025, 5, 1),
       dateFin: DateTime(2025, 12, 31),
       libellePeriode: 'Du 01/05/2025 au 31/12/2025',
       indice: 968.04,
@@ -321,7 +321,7 @@ class ReferentielParametres {
       millesimeCredits: 2025,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2025,1,1),
+      dateDebut: DateTime(2025, 1, 1),
       dateFin: DateTime(2025, 4, 30),
       libellePeriode: 'Du 01/01/2025 au 30/04/2025',
       indice: 944.43,
@@ -349,7 +349,7 @@ class ReferentielParametres {
       millesimeCredits: 2025,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2024,1,1),
+      dateDebut: DateTime(2024, 1, 1),
       dateFin: DateTime(2024, 12, 31),
       libellePeriode: 'Année 2024',
       indice: 944.43,
@@ -374,7 +374,7 @@ class ReferentielParametres {
       millesimeCredits: 2024,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2023,9,1),
+      dateDebut: DateTime(2023, 9, 1),
       dateFin: DateTime(2023, 12, 31),
       libellePeriode: 'Du 01/09/2023 au 31/12/2023',
       indice: 944.43,
@@ -399,7 +399,7 @@ class ReferentielParametres {
       millesimeCredits: 2023,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2023,4,1),
+      dateDebut: DateTime(2023, 4, 1),
       dateFin: DateTime(2023, 8, 31),
       libellePeriode: 'Du 01/04/2023 au 31/08/2023',
       indice: 921.4,
@@ -424,7 +424,7 @@ class ReferentielParametres {
       millesimeCredits: 2023,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2023,2,1),
+      dateDebut: DateTime(2023, 2, 1),
       dateFin: DateTime(2023, 3, 31),
       libellePeriode: 'Du 01/02/2023 au 31/03/2023',
       indice: 898.93,
@@ -449,7 +449,7 @@ class ReferentielParametres {
       millesimeCredits: 2023,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2023,1,1),
+      dateDebut: DateTime(2023, 1, 1),
       dateFin: DateTime(2023, 1, 31),
       libellePeriode: 'Du 01/01/2023 au 31/01/2023',
       indice: 877.01,
@@ -474,7 +474,7 @@ class ReferentielParametres {
       millesimeCredits: 2023,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2022,4,1),
+      dateDebut: DateTime(2022, 4, 1),
       dateFin: DateTime(2022, 12, 31),
       libellePeriode: 'Du 01/04/2022 au 31/12/2022',
       indice: 877.01,
@@ -499,7 +499,7 @@ class ReferentielParametres {
       millesimeCredits: 2022,
     ),
     ParametresPaie(
-      dateDebut: DateTime(2022,1,1),
+      dateDebut: DateTime(2022, 1, 1),
       dateFin: DateTime(2022, 3, 31),
       libellePeriode: 'Du 01/01/2022 au 31/03/2022',
       indice: 855.62,

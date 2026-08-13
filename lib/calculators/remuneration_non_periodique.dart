@@ -121,12 +121,13 @@ class BaremeNonPeriodique {
 
   /// Échelons annuels connus pour une classe, du plus petit au plus grand.
   List<double> echelonsDe(int classe) {
-    final e = cellules
-        .where((c) => c.classe == classe)
-        .map((c) => c.echelonAnnuelSemiNet)
-        .toSet()
-        .toList()
-      ..sort();
+    final e =
+        cellules
+            .where((c) => c.classe == classe)
+            .map((c) => c.echelonAnnuelSemiNet)
+            .toSet()
+            .toList()
+          ..sort();
     return e;
   }
 
@@ -186,7 +187,8 @@ class ReferentielBaremesNonPeriodiques {
   static final BaremeNonPeriodique tarifDepuis2025 = BaremeNonPeriodique(
     validFrom: DateTime(2025, 1, 1),
     validUntil: null,
-    source: 'Mémorial A n° 590 du 24/12/2024, p. 79 — barème de la retenue '
+    source:
+        'Mémorial A n° 590 du 24/12/2024, p. 79 — barème de la retenue '
         'sur les rémunérations non périodiques, publié par l\'ACD comme '
         'applicable « à partir de l\'année d\'imposition 2025 ». Case unique '
         'transcrite depuis l\'exemple officiel ACD « Calcul de la charge '
@@ -269,8 +271,7 @@ class CalculNonPeriodique {
     required double semiNetAnnuelOrdinaire,
     required int annee,
   }) {
-    final double semiNet =
-        _maths.myRound(brut - cotisationsDeductibles, 2);
+    final double semiNet = _maths.myRound(brut - cotisationsDeductibles, 2);
     final double base = _maths.planchierCinqEuros(semiNet);
 
     final bareme = ReferentielBaremesNonPeriodiques.pourAnnee(annee);
@@ -280,7 +281,8 @@ class CalculNonPeriodique {
         cotisationsDeductibles: cotisationsDeductibles,
         semiNet: semiNet,
         baseArrondie: base,
-        motifIndisponible: 'Aucun tarif de rémunérations non périodiques en '
+        motifIndisponible:
+            'Aucun tarif de rémunérations non périodiques en '
             'vigueur pour $annee.',
       );
     }

@@ -57,33 +57,33 @@ class LanguePage extends StatelessWidget {
         animation: preferences,
         builder: (context, _) => RadioGroup<String?>(
           groupValue: preferences.choix?.languageCode,
-          onChanged: (code) => preferences
-              .definir(code == null ? null : Locale(code)),
+          onChanged: (code) =>
+              preferences.definir(code == null ? null : Locale(code)),
           child: ListView(
-          key: const Key('listeLangues'),
-          children: [
-            RadioListTile<String?>(
-              key: const Key('langueAutomatique'),
-              value: null,
-              title: Text(libelleAutomatique(codeAffiche)),
-            ),
-            const Divider(height: 1),
-            for (final langue in languesDisponibles)
+            key: const Key('listeLangues'),
+            children: [
               RadioListTile<String?>(
-                key: Key('langue_${langue.code}'),
-                value: langue.code,
-                // Le nom est ecrit dans sa propre langue : c'est ainsi
-                // qu'un utilisateur retrouve la sienne meme si l'interface
-                // s'affiche actuellement dans une langue qu'il ne lit pas.
-                title: Text(
-                  langue.nomNatif,
-                  textDirection: languesDroiteAGauche.contains(langue.code)
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                ),
+                key: const Key('langueAutomatique'),
+                value: null,
+                title: Text(libelleAutomatique(codeAffiche)),
               ),
-          ],
-        ),
+              const Divider(height: 1),
+              for (final langue in languesDisponibles)
+                RadioListTile<String?>(
+                  key: Key('langue_${langue.code}'),
+                  value: langue.code,
+                  // Le nom est ecrit dans sa propre langue : c'est ainsi
+                  // qu'un utilisateur retrouve la sienne meme si l'interface
+                  // s'affiche actuellement dans une langue qu'il ne lit pas.
+                  title: Text(
+                    langue.nomNatif,
+                    textDirection: languesDroiteAGauche.contains(langue.code)
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

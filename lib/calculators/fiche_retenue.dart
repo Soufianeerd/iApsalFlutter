@@ -102,7 +102,8 @@ class AbattementMaintienVieProfessionnelle {
   }
 
   @override
-  String toString() => 'AMVP(journalier: $montantJournalier, '
+  String toString() =>
+      'AMVP(journalier: $montantJournalier, '
       'mensuel: $montantMensuel, annuel: $montantAnnuel)';
 }
 
@@ -149,13 +150,12 @@ class AbattementsFiscaux {
     double autresAbattementsFiche = 0,
     AbattementMaintienVieProfessionnelle amvp =
         AbattementMaintienVieProfessionnelle.absent,
-  }) =>
-      AbattementsFiscaux(
-        deductionsFiche: deductionsFiche,
-        exemptions: exemptions,
-        autresAbattementsFiche: autresAbattementsFiche,
-        amvpMensuel: amvp.abattementMensuelPour(annee),
-      );
+  }) => AbattementsFiscaux(
+    deductionsFiche: deductionsFiche,
+    exemptions: exemptions,
+    autresAbattementsFiche: autresAbattementsFiche,
+    amvpMensuel: amvp.abattementMensuelPour(annee),
+  );
 
   /// Total des abattements, sans qu'aucun ne se cache dans un autre.
   double get total =>
@@ -163,11 +163,11 @@ class AbattementsFiscaux {
 
   /// Détail, pour affichage ou vérification.
   Map<String, double> get detail => {
-        'déductions de la fiche': deductionsFiche,
-        'exemptions': exemptions,
-        'autres abattements': autresAbattementsFiche,
-        'AMVP': amvpMensuel,
-      };
+    'déductions de la fiche': deductionsFiche,
+    'exemptions': exemptions,
+    'autres abattements': autresAbattementsFiche,
+    'AMVP': amvpMensuel,
+  };
 
   /// Applique les abattements à une rémunération semi-nette.
   ///
@@ -270,8 +270,7 @@ class RetenueSansFiche {
     final double retenueBareme = impot.impot;
 
     final double minimum = semiNet > 0 ? semiNet * tauxPlancher : 0.0;
-    final double retenu =
-        retenueBareme >= minimum ? retenueBareme : minimum;
+    final double retenu = retenueBareme >= minimum ? retenueBareme : minimum;
 
     return ResultatSansFiche(
       semiNetBrut: semiNet,

@@ -24,7 +24,7 @@
     "otherClass": "Otro (1a)",
     "manualRate": "Tasa manual",
     "ratePct": "Tasa (%)",
-    "taxCreditCISP": "Crédito fiscal (CISP)",
+    "taxCreditCIS": "Crédito fiscal (CIS)",
     "taxCreditCIM": "Crédito fiscal (CIM)",
     "taxCreditCIE": "Crédito fiscal (CIE)",
     "employerParts": "Contribuciones Empresa",

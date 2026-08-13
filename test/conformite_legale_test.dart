@@ -5,6 +5,7 @@ import 'package:iapsal_flutter/models/salaire.dart';
 import 'package:iapsal_flutter/calculators/impots.dart';
 import 'package:iapsal_flutter/calculators/cls_maths.dart';
 import 'package:iapsal_flutter/calculators/composants_remuneration.dart';
+import 'package:iapsal_flutter/calculators/credit_impot_conjoncturel.dart';
 
 /// Oracle légal — sources officielles :
 ///  * CCSS, « Paramètres sociaux », consulté le 01/08/2026
@@ -107,30 +108,54 @@ void main() {
     });
 
     test('A4 — pension à 8,50 % en 2026, 8,00 % en 2025 et avant', () {
-      expect(ReferentielParametres.pourDate(DateTime(2026, 8, 1))!
-          .tauxPensionSalarie, 0.085);
-      expect(ReferentielParametres.pourDate(DateTime(2025, 6, 1))!
-          .tauxPensionSalarie, 0.08);
-      expect(ReferentielParametres.pourDate(DateTime(2024, 6, 1))!
-          .tauxPensionSalarie, 0.08);
+      expect(
+        ReferentielParametres.pourDate(
+          DateTime(2026, 8, 1),
+        )!.tauxPensionSalarie,
+        0.085,
+      );
+      expect(
+        ReferentielParametres.pourDate(
+          DateTime(2025, 6, 1),
+        )!.tauxPensionSalarie,
+        0.08,
+      );
+      expect(
+        ReferentielParametres.pourDate(
+          DateTime(2024, 6, 1),
+        )!.tauxPensionSalarie,
+        0.08,
+      );
     });
 
     test('A5 — les quatre échéances 2023 sont distinctes', () {
-      expect(ReferentielParametres.pourDate(DateTime(2023, 1, 10))!
-          .plafondCotisable, 11936.98);
-      expect(ReferentielParametres.pourDate(DateTime(2023, 2, 10))!
-          .plafondCotisable, 12235.34);
-      expect(ReferentielParametres.pourDate(DateTime(2023, 4, 10))!
-          .plafondCotisable, 12541.18);
-      expect(ReferentielParametres.pourDate(DateTime(2023, 9, 10))!
-          .plafondCotisable, 12854.64);
+      expect(
+        ReferentielParametres.pourDate(DateTime(2023, 1, 10))!.plafondCotisable,
+        11936.98,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2023, 2, 10))!.plafondCotisable,
+        12235.34,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2023, 4, 10))!.plafondCotisable,
+        12541.18,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2023, 9, 10))!.plafondCotisable,
+        12854.64,
+      );
     });
 
     test('A6 — les deux échéances 2025 sont distinctes', () {
-      expect(ReferentielParametres.pourDate(DateTime(2025, 1, 10))!
-          .plafondCotisable, 13188.96);
-      expect(ReferentielParametres.pourDate(DateTime(2025, 5, 10))!
-          .plafondCotisable, 13518.68);
+      expect(
+        ReferentielParametres.pourDate(DateTime(2025, 1, 10))!.plafondCotisable,
+        13188.96,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2025, 5, 10))!.plafondCotisable,
+        13518.68,
+      );
     });
 
     test('A7 — période antérieure à 2022 non couverte', () {
@@ -161,8 +186,11 @@ void main() {
       ]) {
         final s = creer(date: d, mutualite: 4);
         moteur.calculBrutNet(s);
-        expect(s.dCotisMutuPatr, greaterThan(0),
-            reason: 'classe 4 nulle pour $d');
+        expect(
+          s.dCotisMutuPatr,
+          greaterThan(0),
+          reason: 'classe 4 nulle pour $d',
+        );
       }
     });
 
@@ -198,14 +226,22 @@ void main() {
     });
 
     test('C2 — taux de base historiques CCSS', () {
-      expect(ReferentielParametres.pourDate(DateTime(2026, 8, 1))!
-          .tauxAccidentBase, 0.0065);
-      expect(ReferentielParametres.pourDate(DateTime(2025, 6, 1))!
-          .tauxAccidentBase, 0.0070);
-      expect(ReferentielParametres.pourDate(DateTime(2024, 6, 1))!
-          .tauxAccidentBase, 0.0070);
-      expect(ReferentielParametres.pourDate(DateTime(2023, 6, 1))!
-          .tauxAccidentBase, 0.0075);
+      expect(
+        ReferentielParametres.pourDate(DateTime(2026, 8, 1))!.tauxAccidentBase,
+        0.0065,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2025, 6, 1))!.tauxAccidentBase,
+        0.0070,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2024, 6, 1))!.tauxAccidentBase,
+        0.0070,
+      );
+      expect(
+        ReferentielParametres.pourDate(DateTime(2023, 6, 1))!.tauxAccidentBase,
+        0.0075,
+      );
     });
 
     test('C3 — les cinq facteurs donnent cinq montants croissants', () {
@@ -242,8 +278,10 @@ void main() {
       final s = creer(date: DateTime(2026, 8, 1), santeTravail: true);
       moteur.calculBrutNet(s);
       expect(s.tauxSanteTravailApplique, 0.0014);
-      expect(s.dCotisSATPatr,
-          closeTo(cotisationAttendue(300000, 14, 10000), 0.0005));
+      expect(
+        s.dCotisSATPatr,
+        closeTo(cotisationAttendue(300000, 14, 10000), 0.0005),
+      );
     });
 
     test('D2 — aucune cotisation pour un profil non concerné', () {
@@ -259,8 +297,11 @@ void main() {
       for (final brut in [0.0, 1.0, 100.0, 500.0, 692.0, 700.0, 3000.0]) {
         final s = creer(date: DateTime(2026, 8, 1), brut: brut);
         moteur.calculBrutNet(s);
-        expect(s.dCotisDep, greaterThanOrEqualTo(0),
-            reason: 'dépendance négative pour brut=$brut');
+        expect(
+          s.dCotisDep,
+          greaterThanOrEqualTo(0),
+          reason: 'dépendance négative pour brut=$brut',
+        );
       }
     });
 
@@ -313,46 +354,55 @@ void main() {
 
     test('F1 — maximum 81 € à partir de l\'année d\'imposition 2025', () {
       for (final d in [DateTime(2025, 6, 1), DateTime(2026, 8, 1)]) {
-        expect(ReferentielParametres.pourDate(d)!.cissmMontantMax, 81.0,
-            reason: 'millésime $d');
+        expect(
+          ReferentielParametres.pourDate(d)!.cissmMontantMax,
+          81.0,
+          reason: 'millésime $d',
+        );
       }
     });
 
     test('F2 — maximum 70 € jusqu\'à l\'année d\'imposition 2024', () {
       for (final d in [DateTime(2024, 6, 1), DateTime(2023, 6, 1)]) {
-        expect(ReferentielParametres.pourDate(d)!.cissmMontantMax, 70.0,
-            reason: 'millésime $d');
+        expect(
+          ReferentielParametres.pourDate(d)!.cissmMontantMax,
+          70.0,
+          reason: 'millésime $d',
+        );
       }
     });
 
-    test('F3 — exemple officiel ACD n°1 : 2 637,79 € temps plein → 81,00 €',
-        () {
-      final s = creer(
-        date: DateTime(2025, 6, 15),
-        brut: 2637.79,
-        heures: 173,
-        credits: false,
-      );
-      moteur.calculBrutNet(s);
-      expect(s.dCISSM, closeTo(81.00, 0.005));
-    });
+    test(
+      'F3 — exemple officiel ACD n°1 : 2 637,79 € temps plein → 81,00 €',
+      () {
+        final s = creer(
+          date: DateTime(2025, 6, 15),
+          brut: 2637.79,
+          heures: 173,
+          credits: false,
+        );
+        moteur.calculBrutNet(s);
+        expect(s.dCISSM, closeTo(81.00, 0.005));
+      },
+    );
 
-    test('F4 — exemple officiel ACD n°2 : 3 165,35 € temps plein → 58,68 €',
-        () {
-      // Dégressivité : 81 / 600 × (3 600 − 3 165,35) = 58,677…
-      // arrondi au cent supérieur → 58,68.
-      final s = creer(
-        date: DateTime(2025, 6, 15),
-        brut: 3165.35,
-        heures: 173,
-        credits: false,
-      );
-      moteur.calculBrutNet(s);
-      expect(s.dCISSM, closeTo(58.68, 0.005));
-    });
+    test(
+      'F4 — exemple officiel ACD n°2 : 3 165,35 € temps plein → 58,68 €',
+      () {
+        // Dégressivité : 81 / 600 × (3 600 − 3 165,35) = 58,677…
+        // arrondi au cent supérieur → 58,68.
+        final s = creer(
+          date: DateTime(2025, 6, 15),
+          brut: 3165.35,
+          heures: 173,
+          credits: false,
+        );
+        moteur.calculBrutNet(s);
+        expect(s.dCISSM, closeTo(58.68, 0.005));
+      },
+    );
 
-    test('F5 — exemple officiel ACD n°3 : 1 318,90 € sur 86,5 h → 40,50 €',
-        () {
+    test('F5 — exemple officiel ACD n°3 : 1 318,90 € sur 86,5 h → 40,50 €', () {
       // Fictif temps plein = 1 318,90 × 173 / 86,5 = 2 637,80 → tranche 81 €.
       // Proratisation : 81 × 86,5 / 173 = 40,50.
       final s = creer(
@@ -367,8 +417,12 @@ void main() {
 
     test('F6 — bornes de la loi : 1 800, 3 000, 3 600', () {
       double c(double brut) {
-        final s = creer(date: DateTime(2026, 8, 1), brut: brut, heures: 173,
-            credits: false);
+        final s = creer(
+          date: DateTime(2026, 8, 1),
+          brut: brut,
+          heures: 173,
+          credits: false,
+        );
         moteur.calculBrutNet(s);
         return s.dCISSM;
       }
@@ -376,8 +430,11 @@ void main() {
       expect(c(1799.99), 0, reason: 'sous 1 800 € : aucun CISSM');
       expect(c(1800.00), closeTo(81.00, 0.005));
       expect(c(2999.99), closeTo(81.00, 0.005));
-      expect(c(3000.00), closeTo(81.00, 0.005),
-          reason: '81 / 600 × 600 = 81, plafonné');
+      expect(
+        c(3000.00),
+        closeTo(81.00, 0.005),
+        reason: '81 / 600 × 600 = 81, plafonné',
+      );
       expect(c(3600.00), 0, reason: 'à 3 600 € la dégressivité s\'annule');
       expect(c(3600.01), 0, reason: 'au-delà : aucun CISSM');
     });
@@ -399,15 +456,21 @@ void main() {
         return ((numerateur + 599) ~/ 600) / 100;
       }
 
-      expect(attendu(3456.0), 19.44,
-          reason: 'l\'oracle lui-même doit être exact');
+      expect(
+        attendu(3456.0),
+        19.44,
+        reason: 'l\'oracle lui-même doit être exact',
+      );
 
       for (final brut in [3050.0, 3200.0, 3456.0, 3500.0, 3599.0]) {
-        final s = creer(date: DateTime(2026, 8, 1), brut: brut, heures: 173,
-            credits: false);
+        final s = creer(
+          date: DateTime(2026, 8, 1),
+          brut: brut,
+          heures: 173,
+          credits: false,
+        );
         moteur.calculBrutNet(s);
-        expect(s.dCISSM, closeTo(attendu(brut), 0.005),
-            reason: 'brut $brut');
+        expect(s.dCISSM, closeTo(attendu(brut), 0.005), reason: 'brut $brut');
       }
     });
 
@@ -415,8 +478,12 @@ void main() {
       // Le fictif d'un temps plein à 173 h vaut le brut lui-même : passer
       // par brut / 173 × 173 introduirait une erreur de représentation
       // binaire et donnerait 19,45.
-      final s = creer(date: DateTime(2026, 8, 1), brut: 3456, heures: 173,
-          credits: false);
+      final s = creer(
+        date: DateTime(2026, 8, 1),
+        brut: 3456,
+        heures: 173,
+        credits: false,
+      );
       moteur.calculBrutNet(s);
       expect(s.dCISSM, closeTo(19.44, 0.005));
     });
@@ -456,7 +523,8 @@ void main() {
     test('H1 — la part patronale n\'inclut aucune retenue salariale', () {
       final s = creer(date: DateTime(2026, 8, 1));
       moteur.calculBrutNet(s);
-      final attendu = s.dCotisSoinsPatr +
+      final attendu =
+          s.dCotisSoinsPatr +
           s.dCotisEspecesPatr +
           s.dCotisPensionPatr +
           s.dCotisMutuPatr +
@@ -464,15 +532,19 @@ void main() {
           s.dCotisSATPatr;
       expect(s.cotisationsPatronales(), closeTo(attendu, 0.001));
       // Elle ne doit PAS contenir les retenues du salarié.
-      expect(s.cotisationsPatronales(),
-          isNot(closeTo(attendu + s.partsTrav(), 0.001)));
+      expect(
+        s.cotisationsPatronales(),
+        isNot(closeTo(attendu + s.partsTrav(), 0.001)),
+      );
     });
 
     test('H2 — coût employeur = brut + cotisations patronales', () {
       final s = creer(date: DateTime(2026, 8, 1));
       moteur.calculBrutNet(s);
-      expect(s.coutEmployeur(),
-          closeTo(s.dBrut + s.cotisationsPatronales(), 0.001));
+      expect(
+        s.coutEmployeur(),
+        closeTo(s.dBrut + s.cotisationsPatronales(), 0.001),
+      );
     });
 
     test('H3 — cotisations salariales = maladie + pension + dépendance', () {
@@ -493,10 +565,14 @@ void main() {
         expect(l.assiette, greaterThanOrEqualTo(0));
         expect(l.taux, greaterThanOrEqualTo(0));
       }
-      expect(s.lignes.where((l) => l.nature == NatureCotisation.salariale).length,
-          4);
-      expect(s.lignes.where((l) => l.nature == NatureCotisation.patronale).length,
-          6);
+      expect(
+        s.lignes.where((l) => l.nature == NatureCotisation.salariale).length,
+        4,
+      );
+      expect(
+        s.lignes.where((l) => l.nature == NatureCotisation.patronale).length,
+        6,
+      );
     });
   });
 
@@ -505,8 +581,10 @@ void main() {
     test('I1 — brut au plafond : assiette non écrêtée', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 13856.63);
       moteur.calculBrutNet(s);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(1385663, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(1385663, 28, 1000), 0.0005),
+      );
     });
 
     test('I2 — au-delà du plafond, l\'assiette est écrêtée', () {
@@ -616,8 +694,10 @@ void main() {
         ..minimumCotisableApplicable = true;
       expect(moteur.calculBrutNet(s), isTrue);
       expect(s.minimumCotisableApplique, 2771.33);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(277133, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(277133, 28, 1000), 0.0005),
+      );
       expect(s.dCotisDep, 0);
       expect(s.cotisationsPatronales(), greaterThan(0));
       expect(s.dNet.isFinite, isTrue);
@@ -653,7 +733,11 @@ void main() {
     });
 
     test('K6 — taux d\'impôt manuel appliqué', () {
-      final s = creer(date: DateTime(2026, 8, 1), tauxManuel: true, txImpot: 15);
+      final s = creer(
+        date: DateTime(2026, 8, 1),
+        tauxManuel: true,
+        txImpot: 15,
+      );
       moteur.calculBrutNet(s);
       expect(s.dImpot, greaterThan(0));
 
@@ -676,16 +760,18 @@ void main() {
       expect(s.dImpot, closeTo(attendu, 0.0005));
     });
 
-    test('K7 — les trois classes d\'impôt produisent des résultats distincts',
-        () {
-      final impots = <double>[];
-      for (final c in [100, 200, 300]) {
-        final s = creer(date: DateTime(2026, 8, 1), brut: 5000, classe: c);
-        moteur.calculBrutNet(s);
-        impots.add(s.dImpot);
-      }
-      expect(impots.toSet().length, 3);
-    });
+    test(
+      'K7 — les trois classes d\'impôt produisent des résultats distincts',
+      () {
+        final impots = <double>[];
+        for (final c in [100, 200, 300]) {
+          final s = creer(date: DateTime(2026, 8, 1), brut: 5000, classe: c);
+          moteur.calculBrutNet(s);
+          impots.add(s.dImpot);
+        }
+        expect(impots.toSet().length, 3);
+      },
+    );
   });
 
   // ═══════════════════════════════════════════════════════════════════
@@ -695,8 +781,11 @@ void main() {
       for (double brut = 1000; brut <= 20000; brut += 250) {
         final s = creer(date: DateTime(2026, 8, 1), brut: brut);
         moteur.calculBrutNet(s);
-        expect(s.dImpot, greaterThanOrEqualTo(precedent - 0.01),
-            reason: 'impôt non monotone à brut=$brut');
+        expect(
+          s.dImpot,
+          greaterThanOrEqualTo(precedent - 0.01),
+          reason: 'impôt non monotone à brut=$brut',
+        );
         precedent = s.dImpot;
       }
     });
@@ -716,8 +805,11 @@ void main() {
         final s2 = creer(date: DateTime(2026, 8, 1), brut: brut + 10);
         moteur.calculBrutNet(s1);
         moteur.calculBrutNet(s2);
-        expect((s2.dImpot - s1.dImpot).abs(), lessThan(25),
-            reason: 'saut d\'impôt anormal entre $brut et ${brut + 10}');
+        expect(
+          (s2.dImpot - s1.dImpot).abs(),
+          lessThan(25),
+          reason: 'saut d\'impôt anormal entre $brut et ${brut + 10}',
+        );
       }
     });
   });
@@ -788,21 +880,41 @@ void main() {
     });
 
     test('N5 — avantage en nature et déduction négatifs refusés', () {
-      expect(moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), avNat: -1)), isFalse);
-      expect(moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), deduc: -1)), isFalse);
+      expect(
+        moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), avNat: -1)),
+        isFalse,
+      );
+      expect(
+        moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), deduc: -1)),
+        isFalse,
+      );
     });
 
     test('N6 — heures négatives ou invraisemblables refusées', () {
-      expect(moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), heures: -5)), isFalse);
-      expect(moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), heures: 800)), isFalse);
+      expect(
+        moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), heures: -5)),
+        isFalse,
+      );
+      expect(
+        moteur.calculBrutNet(creer(date: DateTime(2026, 8, 1), heures: 800)),
+        isFalse,
+      );
     });
 
     test('N7 — taux d\'impôt manuel hors [0 ; 100] refusé', () {
       for (final t in [-1.0, 101.0, 150.0]) {
-        final s = creer(date: DateTime(2026, 8, 1), tauxManuel: true, txImpot: t);
+        final s = creer(
+          date: DateTime(2026, 8, 1),
+          tauxManuel: true,
+          txImpot: t,
+        );
         expect(moteur.calculBrutNet(s), isFalse, reason: 'taux $t');
       }
-      final ok = creer(date: DateTime(2026, 8, 1), tauxManuel: true, txImpot: 15);
+      final ok = creer(
+        date: DateTime(2026, 8, 1),
+        tauxManuel: true,
+        txImpot: 15,
+      );
       expect(moteur.calculBrutNet(ok), isTrue);
     });
 
@@ -845,28 +957,33 @@ void main() {
       moteur.calculBrutNet(s);
       expect(s.minimumCotisableApplique, 2771.33);
       // Cotisation calculée sur le minimum, pas sur 2 000 €.
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(277133, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(277133, 28, 1000), 0.0005),
+      );
     });
 
     test('O2 — brut exactement au minimum', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 2771.33);
       moteur.calculBrutNet(s);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(277133, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(277133, 28, 1000), 0.0005),
+      );
     });
 
     test('O3 — brut au-dessus du minimum : assiette inchangée', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 3000);
       moteur.calculBrutNet(s);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(300000, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(300000, 28, 1000), 0.0005),
+      );
     });
 
     test('O4 — temps partiel : minimum proratisé aux heures', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 1000, heures: 86.5);
       s.typeTempsTravail = TypeTempsTravail.tempsPartiel;
-      s.heuresContractuelles = 86.5;
       s.minimumCotisableApplicable = true;
       moteur.calculBrutNet(s);
       // 86,5 h sur 173 h, soit exactement la moitié : le minimum proratisé
@@ -884,8 +1001,10 @@ void main() {
       s.motifNonApplicationMinimum = 'Profil exclu';
       moteur.calculBrutNet(s);
       expect(s.minimumCotisableApplique, 0);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(100000, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(100000, 28, 1000), 0.0005),
+      );
     });
 
     test('O6 — le minimum cotisable est DÉSACTIVÉ par défaut', () {
@@ -894,9 +1013,13 @@ void main() {
       // ordinaire — un temps partiel, par exemple — cotise sur sa
       // rémunération réelle. L'application Swift ne l'applique pas non plus.
       final s = creer(date: DateTime(2026, 6, 1), brut: 1300);
-      expect(s.minimumCotisableApplicable, isFalse,
-          reason: 'le plancher ne doit jamais être actif sans demande '
-              'explicite');
+      expect(
+        s.minimumCotisableApplicable,
+        isFalse,
+        reason:
+            'le plancher ne doit jamais être actif sans demande '
+            'explicite',
+      );
       moteur.calculBrutNet(s);
       expect(s.minimumCotisableApplique, 0);
       expect(s.dCotisCMS, closeTo(36.40, 0.005));
@@ -911,8 +1034,10 @@ void main() {
         ..minimumCotisableApplicable = true;
       moteur.calculBrutNet(s);
       expect(s.minimumCotisableApplique, 2771.33);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(277133, 28, 1000), 0.0005));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(277133, 28, 1000), 0.0005),
+      );
     });
 
     test('O6 — la dépendance ignore le minimum cotisable', () {
@@ -954,7 +1079,10 @@ void main() {
     test('Q1 — brut seul : coût = brut + cotisations patronales', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 3000);
       moteur.calculBrutNet(s);
-      expect(s.coutEmployeur(), closeTo(3000 + s.cotisationsPatronales(), 0.01));
+      expect(
+        s.coutEmployeur(),
+        closeTo(3000 + s.cotisationsPatronales(), 0.01),
+      );
       expect(s.valeurTotaleRemuneration(), closeTo(s.coutEmployeur(), 0.01));
     });
 
@@ -965,20 +1093,29 @@ void main() {
       moteur.calculBrutNet(avec);
       // Assiette élargie : cotisations salariales et patronales augmentent.
       expect(avec.dCotisCMS, greaterThan(sans.dCotisCMS));
-      expect(avec.cotisationsPatronales(),
-          greaterThan(sans.cotisationsPatronales()));
+      expect(
+        avec.cotisationsPatronales(),
+        greaterThan(sans.cotisationsPatronales()),
+      );
       expect(avec.dimposable, greaterThan(sans.dimposable));
     });
 
-    test('Q3 — l\'avantage n\'entre PAS dans le coût employeur en numéraire',
-        () {
-      final s = creer(date: DateTime(2026, 8, 1), brut: 3000, avNat: 500);
-      moteur.calculBrutNet(s);
-      expect(s.coutEmployeur(), closeTo(3000 + s.cotisationsPatronales(), 0.01));
-      // ... mais il entre dans la valeur totale.
-      expect(s.valeurTotaleRemuneration(),
-          closeTo(s.coutEmployeur() + 500, 0.01));
-    });
+    test(
+      'Q3 — l\'avantage n\'entre PAS dans le coût employeur en numéraire',
+      () {
+        final s = creer(date: DateTime(2026, 8, 1), brut: 3000, avNat: 500);
+        moteur.calculBrutNet(s);
+        expect(
+          s.coutEmployeur(),
+          closeTo(3000 + s.cotisationsPatronales(), 0.01),
+        );
+        // ... mais il entre dans la valeur totale.
+        expect(
+          s.valeurTotaleRemuneration(),
+          closeTo(s.coutEmployeur() + 500, 0.01),
+        );
+      },
+    );
 
     test('Q4 — avantage sans brut : net en espèces négatif, assumé', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 0, avNat: 500);
@@ -992,23 +1129,33 @@ void main() {
     test('Q5 — brut au-dessus du plafond : assiettes écrêtées', () {
       final s = creer(date: DateTime(2026, 8, 1), brut: 20000);
       moteur.calculBrutNet(s);
-      expect(s.dCotisCMS,
-          closeTo(cotisationAttendue(1385663, 28, 1000), 0.0005));
-      expect(s.coutEmployeur(),
-          closeTo(20000 + s.cotisationsPatronales(), 0.01));
+      expect(
+        s.dCotisCMS,
+        closeTo(cotisationAttendue(1385663, 28, 1000), 0.0005),
+      );
+      expect(
+        s.coutEmployeur(),
+        closeTo(20000 + s.cotisationsPatronales(), 0.01),
+      );
     });
 
     test('Q6 — avantage avec déduction fiscale', () {
       final sans = creer(date: DateTime(2026, 8, 1), brut: 3000, avNat: 500);
-      final avec =
-          creer(date: DateTime(2026, 8, 1), brut: 3000, avNat: 500, deduc: 200);
+      final avec = creer(
+        date: DateTime(2026, 8, 1),
+        brut: 3000,
+        avNat: 500,
+        deduc: 200,
+      );
       moteur.calculBrutNet(sans);
       moteur.calculBrutNet(avec);
       // La déduction réduit l'imposable, pas les assiettes sociales.
       expect(avec.dimposable, closeTo(sans.dimposable - 200, 0.01));
       expect(avec.dCotisCMS, closeTo(sans.dCotisCMS, 0.001));
-      expect(avec.cotisationsPatronales(),
-          closeTo(sans.cotisationsPatronales(), 0.001));
+      expect(
+        avec.cotisationsPatronales(),
+        closeTo(sans.cotisationsPatronales(), 0.001),
+      );
     });
   });
 
@@ -1029,8 +1176,11 @@ void main() {
         6795: 976.00,
       };
       attendu.forEach((montant, valeur) {
-        expect(impotPour(montant.toDouble(), 200), closeTo(valeur, 0.005),
-            reason: 'imposable $montant');
+        expect(
+          impotPour(montant.toDouble(), 200),
+          closeTo(valeur, 0.005),
+          reason: 'imposable $montant',
+        );
       });
     });
 
@@ -1039,8 +1189,7 @@ void main() {
       expect(impotPour(6765, 200), closeTo(965.10, 0.005));
       expect(impotPour(6770, 200), closeTo(966.90, 0.005));
       // La progression passe de 1,70 € à 1,80 € par palier de 5 €.
-      expect(impotPour(6770, 200) - impotPour(6765, 200),
-          closeTo(1.80, 0.005));
+      expect(impotPour(6770, 200) - impotPour(6765, 200), closeTo(1.80, 0.005));
     });
 
     test('R3 — pas de régression sur les bornes voisines', () {
@@ -1058,8 +1207,7 @@ void main() {
     // barèmes sur toute leur plage utile : 70 200 points de contrôle.
     for (final bareme in ['bareme2017', 'bareme2024', 'bareme2025']) {
       for (final classe in [100, 200, 300]) {
-        test('S — $bareme classe $classe : croissant, sans saut anormal',
-            () {
+        test('S — $bareme classe $classe : croissant, sans saut anormal', () {
           double? precedent;
           var ruptures = 0;
           var sautMax = 0.0;
@@ -1077,14 +1225,22 @@ void main() {
             }
             precedent = v;
           }
-          expect(ruptures, 0,
-              reason: "l'impôt ne doit jamais décroître quand "
-                  "l'imposable augmente");
+          expect(
+            ruptures,
+            0,
+            reason:
+                "l'impôt ne doit jamais décroître quand "
+                "l'imposable augmente",
+          );
           // 2,30 € par palier de 5 € correspond au taux marginal maximal
           // (46 %). Au-delà, une borne serait mal placée.
-          expect(sautMax, lessThanOrEqualTo(2.31),
-              reason: 'saut de ${sautMax.toStringAsFixed(2)} € — '
-                  'borne probablement erronée');
+          expect(
+            sautMax,
+            lessThanOrEqualTo(2.31),
+            reason:
+                'saut de ${sautMax.toStringAsFixed(2)} € — '
+                'borne probablement erronée',
+          );
         });
       }
     }
@@ -1092,14 +1248,12 @@ void main() {
 
   // ═══════════════════════════════════════════════════════════════════
   group('T. CIC — parité avec l\'application iOS publiée', () {
-    // Comportement relevé sur l'application en service, période 6/2026,
-    // classe 1, bonus-malus 0,85. Le fichier `CalculSalaire.swift` fourni
-    // limite le CIC à 2023 ; le binaire distribué l'applique sans condition
-    // d'année et divise le résultat par deux.
+    // Relevés sur l'application en service, période 6/2026, classe 1,
+    // bonus-malus 0,85 — donc dans la fenêtre du CIC 2026.
     //
-    // Aucune base légale identifiée : le CIC était une mesure conjoncturelle
-    // de 2023, abrogée depuis. Reproduit sur demande explicite du
-    // propriétaire du produit. Ces tests figent la règle observée.
+    // Base : projet de loi n° 8775, qui reprend la structure du barème 2023
+    // divisée par deux. Le dispositif n'étant pas promulgué, ces montants ne
+    // sont versés qu'en mode `apsal`, et toujours avec avertissement.
     Salaire cas(double brut) {
       final s = creer(date: DateTime(2026, 6, 1), brut: brut)
         ..facteurBonusMalus = 0.85;
@@ -1137,8 +1291,7 @@ void main() {
         // même que ce test doit détecter.
         final int pleinCents = (plein * 100).round();
         final double moitie = ((pleinCents + 1) ~/ 2) / 100;
-        expect(cas(brut).dCIC, closeTo(moitie, 0.0005),
-            reason: 'brut $brut');
+        expect(cas(brut).dCIC, closeTo(moitie, 0.0005), reason: 'brut $brut');
       });
     });
 
@@ -1181,8 +1334,7 @@ void main() {
         5000: 22.00,
       };
       releves.forEach((brut, attendu) {
-        expect(cas(brut).dCIC, closeTo(attendu, 0.005),
-            reason: 'brut $brut');
+        expect(cas(brut).dCIC, closeTo(attendu, 0.005), reason: 'brut $brut');
       });
     });
 
@@ -1205,8 +1357,11 @@ void main() {
       expect(paliers % 2, 0, reason: '3 512 est pair : la moitié est exacte');
       expect(paliers ~/ 2, 1756, reason: 'la moitié vaut 17,56 €');
 
-      expect(cas(4000).dCIC, closeTo(17.56, 0.005),
-          reason: 'la valeur exacte prime sur l\'artefact iOS');
+      expect(
+        cas(4000).dCIC,
+        closeTo(17.56, 0.005),
+        reason: 'la valeur exacte prime sur l\'artefact iOS',
+      );
       expect(cas(4000).dCIC, isNot(closeTo(17.57, 0.001)));
     });
 
@@ -1228,10 +1383,16 @@ void main() {
       ecarts.forEach((brut, v) {
         final ios = v[0];
         final loi = v[1];
-        expect(cas(brut).dCISSM, closeTo(loi, 0.005),
-            reason: 'brut $brut : la loi doit primer');
-        expect(loi - ios, greaterThan(0),
-            reason: 'brut $brut : la loi est plus favorable au salarié');
+        expect(
+          cas(brut).dCISSM,
+          closeTo(loi, 0.005),
+          reason: 'brut $brut : la loi doit primer',
+        );
+        expect(
+          loi - ios,
+          greaterThan(0),
+          reason: 'brut $brut : la loi est plus favorable au salarié',
+        );
       });
     });
 
@@ -1250,17 +1411,20 @@ void main() {
       //
       // Un relevé antérieur mentionnait 13,26 %. Ce chiffre n'est
       // reconstituable ni depuis les taux officiels 2026, ni depuis les
-      // paramètres qu'Apsal affiche lui-même — écart de 1,30 pt que je ne
-      // sais pas attribuer. Signalé comme zone à éclaircir, jamais utilisé
-      // comme référence.
+      // paramètres qu'Apsal affiche lui-même — écart de 1,30 pt d'origine
+      // indéterminée. Signalé comme zone à éclaircir, jamais utilisé comme
+      // référence.
       //
       // 124,73 € et non 124,72 € : chaque branche est arrondie séparément,
       // et la ligne accident vaut 5,525 € → 5,53 €. La valeur 124,72 €
       // relevée auparavant venait du défaut de `_cotisation` (§ 1 de la
       // spécification), qui tronquait 5 524,999… au lieu de 5 525 millièmes.
       final s = cas(1000);
-      expect(s.dCotisASACPatr, closeTo(5.53, 0.0005),
-          reason: '0,5525 % × 1 000 = 5,525 → 5,53');
+      expect(
+        s.dCotisASACPatr,
+        closeTo(5.53, 0.0005),
+        reason: '0,5525 % × 1 000 = 5,525 → 5,53',
+      );
       expect(s.cotisationsPatronales(), closeTo(124.73, 0.0005));
       expect(s.cotisationsPatronales() / 1000, closeTo(0.12473, 0.000005));
     });
@@ -1268,7 +1432,8 @@ void main() {
     test('U6 — le net se reconstitue ligne par ligne', () {
       for (final brut in [1000.0, 2000.0, 3000.0, 4000.0, 5000.0]) {
         final s = cas(brut);
-        final reconstitue = s.dBrut -
+        final reconstitue =
+            s.dBrut -
             s.partsTrav() -
             s.dCotisDep -
             s.dImpot +
@@ -1294,8 +1459,11 @@ void main() {
 
     test('V1 — les deux valeurs de production ne sautent plus de centime', () {
       // 19,44 × 100 = 1944.0000000000002 → l'ancien code renvoyait 19,45.
-      expect(19.44 * 100, greaterThan(1944.0),
-          reason: 'le défaut binaire existe bien');
+      expect(
+        19.44 * 100,
+        greaterThan(1944.0),
+        reason: 'le défaut binaire existe bien',
+      );
       expect(m.roundUP(19.44, 2), 19.44);
 
       // 1 900 × 37/2500 + 7 = 35.120000000000005 → l'ancien renvoyait 35,13.
@@ -1319,30 +1487,54 @@ void main() {
     test('V3 — une valeur déjà pile sur le centime est laissée intacte', () {
       for (int cents = 0; cents <= 2000; cents++) {
         final double euros = cents / 100;
-        expect(m.roundUP(euros, 2), closeTo(euros, 1e-9),
-            reason: '$cents centimes');
+        expect(
+          m.roundUP(euros, 2),
+          closeTo(euros, 1e-9),
+          reason: '$cents centimes',
+        );
       }
     });
 
     test('V4 — le résultat est toujours un multiple exact du centime', () {
       for (final v in [
-        19.44, 17.565, 0.001, 58.677, 3.3333333333, 1234.5678,
-        13856.63, 9999.995, 0.0,
+        19.44,
+        17.565,
+        0.001,
+        58.677,
+        3.3333333333,
+        1234.5678,
+        13856.63,
+        9999.995,
+        0.0,
       ]) {
         final r = m.roundUP(v, 2);
-        expect((r * 100 - (r * 100).roundToDouble()).abs(), lessThan(1e-6),
-            reason: 'roundUP($v) = $r n\'est pas un multiple du centime');
+        expect(
+          (r * 100 - (r * 100).roundToDouble()).abs(),
+          lessThan(1e-6),
+          reason: 'roundUP($v) = $r n\'est pas un multiple du centime',
+        );
       }
     });
 
     test('V5 — roundUP majore toujours, jamais de plus d\'un centime', () {
       for (final v in [
-        0.001, 19.44, 17.565, 58.677, 74.25, 13.5, 0.135, 22.0, 1234.5678,
+        0.001,
+        19.44,
+        17.565,
+        58.677,
+        74.25,
+        13.5,
+        0.135,
+        22.0,
+        1234.5678,
       ]) {
         final r = m.roundUP(v, 2);
         expect(r, greaterThanOrEqualTo(v - 1e-9), reason: 'roundUP($v) majore');
-        expect(r - v, lessThan(0.01 + 1e-9),
-            reason: 'roundUP($v) ne dépasse pas d\'un centime');
+        expect(
+          r - v,
+          lessThan(0.01 + 1e-9),
+          reason: 'roundUP($v) ne dépasse pas d\'un centime',
+        );
       }
     });
 
@@ -1365,8 +1557,7 @@ void main() {
       expect(m.roundUP(double.nan, 2).isNaN, isTrue);
       expect(m.roundUP(double.infinity, 2), double.infinity);
       expect(m.myRound(double.nan, 2).isNaN, isTrue);
-      expect(m.myRound(double.negativeInfinity, 2),
-          double.negativeInfinity);
+      expect(m.myRound(double.negativeInfinity, 2), double.negativeInfinity);
     });
 
     test('V8 — roundUP honore enfin son paramètre decPlace', () {
@@ -1401,7 +1592,8 @@ void main() {
       expect(p.tauxMaladieSoinsSalarie, 0.028);
       expect(p.tauxPensionSalarie, 0.085);
 
-      final total = p.tauxDependance +
+      final total =
+          p.tauxDependance +
           p.tauxEspecesSalarie +
           p.tauxMaladieSoinsSalarie +
           p.tauxPensionSalarie;
@@ -1425,8 +1617,11 @@ void main() {
       // 8,50 % pour chacune des trois parts (salarié, employeur, État).
       expect(p.tauxPensionEmployeur, 0.085);
       expect(p.tauxPensionSalarie, 0.085);
-      expect(p.tauxPensionEmployeur, p.tauxPensionSalarie,
-          reason: 'la loi impose la symétrie des deux parts');
+      expect(
+        p.tauxPensionEmployeur,
+        p.tauxPensionSalarie,
+        reason: 'la loi impose la symétrie des deux parts',
+      );
 
       // Accident : base 0,65 % depuis le 01/01/2026 (0,70 % en 2025).
       expect(p.tauxAccidentBase, 0.0065);
@@ -1438,35 +1633,47 @@ void main() {
       expect(p.tauxMutualite4, 0.0266);
     });
 
-    test('X4 — les captures mélangent deux périodes : le constat, pas la cause',
-        () {
-      // Fait établi : la capture SALARIALE montre Pension 8,5000, valeur de
-      // 2026. Les captures PATRONALES montrent 8,0000, valeur de 2025.
-      // Aucune période de Flutter ne porte simultanément ces deux valeurs —
-      // et la loi ne le permettrait pas, puisqu'elle impose la symétrie.
-      var trouve = 0;
-      for (final d in [
-        DateTime(2022, 2, 1), DateTime(2022, 6, 1), DateTime(2023, 1, 15),
-        DateTime(2023, 3, 1), DateTime(2023, 6, 1), DateTime(2023, 10, 1),
-        DateTime(2024, 6, 1), DateTime(2025, 3, 1), DateTime(2025, 7, 1),
-        DateTime(2026, 3, 1), DateTime(2026, 8, 1),
-      ]) {
-        final q = ReferentielParametres.pourDate(d)!;
-        if (q.tauxPensionSalarie == 0.085 && q.tauxPensionEmployeur == 0.08) {
-          trouve++;
+    test(
+      'X4 — les captures mélangent deux périodes : le constat, pas la cause',
+      () {
+        // Fait établi : la capture SALARIALE montre Pension 8,5000, valeur de
+        // 2026. Les captures PATRONALES montrent 8,0000, valeur de 2025.
+        // Aucune période de Flutter ne porte simultanément ces deux valeurs —
+        // et la loi ne le permettrait pas, puisqu'elle impose la symétrie.
+        var trouve = 0;
+        for (final d in [
+          DateTime(2022, 2, 1),
+          DateTime(2022, 6, 1),
+          DateTime(2023, 1, 15),
+          DateTime(2023, 3, 1),
+          DateTime(2023, 6, 1),
+          DateTime(2023, 10, 1),
+          DateTime(2024, 6, 1),
+          DateTime(2025, 3, 1),
+          DateTime(2025, 7, 1),
+          DateTime(2026, 3, 1),
+          DateTime(2026, 8, 1),
+        ]) {
+          final q = ReferentielParametres.pourDate(d)!;
+          if (q.tauxPensionSalarie == 0.085 && q.tauxPensionEmployeur == 0.08) {
+            trouve++;
+          }
+          // Invariant à faire respecter partout : les deux parts sont égales.
+          expect(q.tauxPensionEmployeur, q.tauxPensionSalarie, reason: '$d');
         }
-        // Invariant à faire respecter partout : les deux parts sont égales.
-        expect(q.tauxPensionEmployeur, q.tauxPensionSalarie, reason: '$d');
-      }
-      expect(trouve, 0,
-          reason: 'la combinaison 8,50 salarié / 8,00 employeur n\'existe pas');
+        expect(
+          trouve,
+          0,
+          reason: 'la combinaison 8,50 salarié / 8,00 employeur n\'existe pas',
+        );
 
-      // Deux lectures restent possibles et je ne peux pas trancher entre
-      // elles avec les seules captures : soit elles ont été prises sur deux
-      // périodes différentes, soit l'écran patronal d'Apsal n'a pas reçu la
-      // mise à jour 2026. Dans les deux cas, Flutter porte correctement les
-      // deux jeux de paramètres, datés — rien à corriger ici.
-    });
+        // Deux lectures restent possibles, et les seules captures ne
+        // permettent pas de trancher : soit elles ont été prises sur deux
+        // périodes différentes, soit l'écran patronal d'Apsal n'a pas reçu la
+        // mise à jour 2026. Dans les deux cas, Flutter porte correctement les
+        // deux jeux de paramètres, datés — rien à corriger ici.
+      },
+    );
 
     test('X5 — le taux d\'accident suit bien le bonus-malus', () {
       // Apsal présente 0,70 % comme un taux figé. Les statuts de l'AAA
@@ -1509,13 +1716,13 @@ void main() {
       // alors que le taux appliqué vaut 0,5525 %. Le calcul était juste —
       // 27,62 € sur 5 000 € — mais l'étiquette laissait attendre 27,50 €.
       LigneCotisation ligne(double taux) => LigneCotisation(
-            libelle: 'Assurance accident',
-            assiette: 5000,
-            taux: taux,
-            montant: 0,
-            nature: NatureCotisation.patronale,
-            periode: 'test',
-          );
+        libelle: 'Assurance accident',
+        assiette: 5000,
+        taux: taux,
+        montant: 0,
+        nature: NatureCotisation.patronale,
+        periode: 'test',
+      );
 
       expect(ligne(0.005525).tauxLibelle, '0.5525');
       expect(ligne(0.00715).tauxLibelle, '0.715');
@@ -1582,9 +1789,11 @@ void main() {
       final s = cas();
       expect(s.dImpot, closeTo(719.70, 0.005));
       // Règle ACD : la retenue est un multiple de 0,10 €.
-      expect((s.dImpot * 10 - (s.dImpot * 10).roundToDouble()).abs(),
-          lessThan(1e-6),
-          reason: 'la retenue doit tomber sur un dixième d\'euro');
+      expect(
+        (s.dImpot * 10 - (s.dImpot * 10).roundToDouble()).abs(),
+        lessThan(1e-6),
+        reason: 'la retenue doit tomber sur un dixième d\'euro',
+      );
     });
 
     test('Y5 — le net se reconstitue exactement', () {
@@ -1610,8 +1819,10 @@ void main() {
 
     test('Y7 — coût employeur = brut + parts patronales', () {
       final s = cas();
-      expect(s.coutEmployeur(),
-          closeTo(5000 + s.cotisationsPatronales(), 0.005));
+      expect(
+        s.coutEmployeur(),
+        closeTo(5000 + s.cotisationsPatronales(), 0.005),
+      );
     });
   });
 
@@ -1641,10 +1852,16 @@ void main() {
 
       // Le défaut d'origine, reproduit ici pour mémoire.
       final double bruite = 5000 * (0.0065 * 0.85) * 1000;
-      expect(bruite, lessThan(27625.0),
-          reason: 'le produit tombe sous les 27 625 millièmes exacts');
-      expect(bruite.truncateToDouble(), 27624.0,
-          reason: 'la troncature perdait un millième entier');
+      expect(
+        bruite,
+        lessThan(27625.0),
+        reason: 'le produit tombe sous les 27 625 millièmes exacts',
+      );
+      expect(
+        bruite.truncateToDouble(),
+        27624.0,
+        reason: 'la troncature perdait un millième entier',
+      );
     });
 
     test('Z2 — le demi-millième : 0,5525 % sur 102,27 € donne 0,57 €', () {
@@ -1652,8 +1869,11 @@ void main() {
       // donnait 0,56 car 0,565 × 100 = 56.49999999999999.
       expect(m.montantCotisation(102.27, 0.0065 * 0.85), 0.57);
       expect(attendu(10227, 5525, 1000000), 0.57);
-      expect(0.565 * 100, lessThan(56.5),
-          reason: 'la cause du défaut, figée ici');
+      expect(
+        0.565 * 100,
+        lessThan(56.5),
+        reason: 'la cause du défaut, figée ici',
+      );
     });
 
     test('Z3 — concordance avec l\'oracle entier sur tout le barème', () {
@@ -1698,8 +1918,11 @@ void main() {
       //   1,004 € → 1,00     1,005 € → 1,01     1,009 € → 1,01
       const double taux = 0.001;
       expect(m.montantCotisation(1004.00, taux), 1.00);
-      expect(m.montantCotisation(1005.00, taux), 1.01,
-          reason: 'le demi-centime monte');
+      expect(
+        m.montantCotisation(1005.00, taux),
+        1.01,
+        reason: 'le demi-centime monte',
+      );
       expect(m.montantCotisation(1009.00, taux), 1.01);
       expect(m.montantCotisation(1010.00, taux), 1.01);
       expect(m.montantCotisation(1000.00, taux), 1.00);
@@ -1726,8 +1949,11 @@ void main() {
       for (final a in [100.0, 1234.56, 5000.0, 13856.63]) {
         for (final t in [0.028, 0.0025, 0.085, 0.005525, 0.0023, 0.0014]) {
           final r = m.montantCotisation(a, t);
-          expect((r * 100 - (r * 100).roundToDouble()).abs(), lessThan(1e-6),
-              reason: 'assiette $a, taux $t');
+          expect(
+            (r * 100 - (r * 100).roundToDouble()).abs(),
+            lessThan(1e-6),
+            reason: 'assiette $a, taux $t',
+          );
         }
       }
     });
@@ -1747,21 +1973,39 @@ void main() {
       return s;
     }
 
-    test('AA1 — le CIC est marqué « projet » sur toutes les périodes', () {
+    test('AA1 — le CIC n\'existe que sur ses deux fenêtres', () {
+      // Hors 2023 et hors juin-décembre 2026, aucun dispositif. C'est la
+      // correction du défaut qui accordait le crédit sur les onze périodes.
       for (final d in [
-        DateTime(2022, 6, 1), DateTime(2023, 6, 1), DateTime(2024, 6, 1),
-        DateTime(2025, 6, 1), DateTime(2026, 3, 1), DateTime(2026, 8, 1),
+        DateTime(2022, 6, 1),
+        DateTime(2024, 6, 1),
+        DateTime(2025, 6, 1),
+        DateTime(2026, 1, 1),
+        DateTime(2026, 5, 31),
       ]) {
-        expect(ReferentielParametres.pourDate(d)!.cicStatut,
-            StatutDisposition.projet,
-            reason: '$d');
+        expect(ReferentielCic.pour(d), isNull, reason: '$d');
       }
+
+      // 2023 : loi du 5 juillet 2023, promulguée, barème plein.
+      final r23 = ReferentielCic.pour(DateTime(2023, 6, 1));
+      expect(r23, isNotNull);
+      expect(r23!.statut, StatutDisposition.promulgue);
+      expect(r23.formule, FormuleCic.plein2023);
+
+      // 2026 : projet n° 8775, non promulgué, demi-barème.
+      final r26 = ReferentielCic.pour(DateTime(2026, 8, 1));
+      expect(r26, isNotNull);
+      expect(r26!.statut, StatutDisposition.projet);
+      expect(r26.formule, FormuleCic.demi2026);
     });
 
     test('AA2 — mode apsal : le CIC est appliqué, mais signalé', () {
       final s = cas();
-      expect(s.dCIC, closeTo(22.00, 0.005),
-          reason: 'comportement de l\'application publiée, inchangé');
+      expect(
+        s.dCIC,
+        closeTo(22.00, 0.005),
+        reason: 'comportement de l\'application publiée, inchangé',
+      );
       expect(s.dispositionNonPromulgueeAppliquee, isTrue);
       expect(s.avertissements, contains(CalculSalaire.avertissementCicProjet));
     });
@@ -1784,8 +2028,10 @@ void main() {
       expect(l.dCI, closeTo(a.dCI, 0.0005));
       expect(l.dCICO2, closeTo(a.dCICO2, 0.0005));
       expect(l.dCISSM, closeTo(a.dCISSM, 0.0005));
-      expect(l.cotisationsPatronales(),
-          closeTo(a.cotisationsPatronales(), 0.0005));
+      expect(
+        l.cotisationsPatronales(),
+        closeTo(a.cotisationsPatronales(), 0.0005),
+      );
 
       // Seul le net diffère, et exactement du montant du CIC.
       expect(a.dNet - l.dNet, closeTo(a.dCIC, 0.011));
@@ -1813,8 +2059,11 @@ void main() {
       final occurrences = s.avertissements
           .where((a) => a == CalculSalaire.avertissementCicProjet)
           .length;
-      expect(occurrences, lessThanOrEqualTo(1),
-          reason: 'un message, pas ${r.iterations}');
+      expect(
+        occurrences,
+        lessThanOrEqualTo(1),
+        reason: 'un message, pas ${r.iterations}',
+      );
     });
 
     test('AA7 — un recalcul ne conserve pas un avertissement périmé', () {
@@ -1826,8 +2075,10 @@ void main() {
       // On repasse en mode légal : l'ancien message doit disparaître.
       s.modeMoteur = ModeMoteur.legal;
       moteur.calculBrutNet(s);
-      expect(s.avertissements,
-          isNot(contains(CalculSalaire.avertissementCicProjet)));
+      expect(
+        s.avertissements,
+        isNot(contains(CalculSalaire.avertissementCicProjet)),
+      );
       expect(s.avertissements, contains(CalculSalaire.avertissementCicEcarte));
       expect(s.dispositionNonPromulgueeAppliquee, isFalse);
     });
@@ -1849,37 +2100,22 @@ void main() {
       expect(Salaire.fromJson(json).modeMoteur, ModeMoteur.apsal);
     });
 
-    test('AA10 — statut « absent » : aucun CIC, aucun avertissement', () {
-      // Vérifie la branche par la fonction, sans toucher au référentiel.
-      final p = ParametresPaie(
-        dateDebut: DateTime(2026, 1, 1),
-        dateFin: null,
-        libellePeriode: 'test',
-        indice: 992.24,
-        salaireSocialMinimum: 2771.33,
-        minimumCotisable: 2771.33,
-        plafondCotisable: 13856.63,
-        tauxMaladieSoinsSalarie: 0.028,
-        tauxMaladieSoinsEmployeur: 0.028,
-        tauxEspecesSalarie: 0.0025,
-        tauxEspecesEmployeur: 0.0025,
-        tauxPensionSalarie: 0.085,
-        tauxPensionEmployeur: 0.085,
-        tauxDependance: 0.014,
-        tauxAccidentBase: 0.0065,
-        tauxMutualite1: 0.0023,
-        tauxMutualite2: 0.0095,
-        tauxMutualite3: 0.0156,
-        tauxMutualite4: 0.0266,
-        tauxSanteTravail: 0.0014,
-        baremeFiscal: 'bareme2025',
-        cissmMontantMax: 81.0,
-        millesimeCredits: 2026,
-        cicStatut: StatutDisposition.absent,
+    test('AA10 — hors fenêtre : aucun CIC, et aucun avertissement', () {
+      // Le silence est ici la bonne réponse : il n'y a pas d'écart à
+      // expliquer, puisqu'aucun dispositif n'existait en 2025.
+      final s = creer(date: DateTime(2025, 6, 1), brut: 5000)
+        ..facteurBonusMalus = 0.85;
+      moteur.calculBrutNet(s);
+      expect(s.dCIC, 0);
+      expect(s.dispositionNonPromulgueeAppliquee, isFalse);
+      expect(
+        s.avertissements,
+        isNot(contains(CalculSalaire.avertissementCicProjet)),
       );
-      expect(p.cicStatut, StatutDisposition.absent);
-      expect(p.tauxPensionSalarie, 0.085,
-          reason: 'le reste du constructeur reste valide');
+      expect(
+        s.avertissements,
+        isNot(contains(CalculSalaire.avertissementCicEcarte)),
+      );
     });
   });
 
@@ -1909,13 +2145,22 @@ void main() {
       // La contribution vaut 1,40 % de (brut − abattement proratisé).
       // On remonte à l'abattement effectivement appliqué.
       final p = ReferentielParametres.pourDate(DateTime(2024, 1, 15))!;
-      expect(p.abattementDependanceComplet, closeTo(642.73, 0.005),
-          reason: 'abattement complet 2024 publié par le CCSS');
+      expect(
+        p.abattementDependanceComplet,
+        closeTo(642.73, 0.005),
+        reason: 'abattement complet 2024 publié par le CCSS',
+      );
 
       final double attendu = cotisationAttendue(
-          ((3000 - 371.52) * 100).round(), 14, 1000);
-      expect(s.dCotisDep, closeTo(attendu, 0.0005),
-          reason: 'assiette = 3 000 − 371,52 = 2 628,48');
+        ((3000 - 371.52) * 100).round(),
+        14,
+        1000,
+      );
+      expect(
+        s.dCotisDep,
+        closeTo(attendu, 0.0005),
+        reason: 'assiette = 3 000 − 371,52 = 2 628,48',
+      );
     });
 
     test('AB2 — l\'abattement est complet dès 150 heures', () {
@@ -1928,12 +2173,22 @@ void main() {
       moteur.calculBrutNet(s149);
 
       final plein = cotisationAttendue(
-          ((3000 - p.abattementDependanceComplet) * 100).round(), 14, 1000);
-      expect(s150.dCotisDep, closeTo(plein, 0.0005),
-          reason: '150 h : abattement intégral');
-      expect(s149.dCotisDep, greaterThan(s150.dCotisDep),
-          reason: '149 h : abattement réduit, donc assiette et cotisation '
-              'plus élevées');
+        ((3000 - p.abattementDependanceComplet) * 100).round(),
+        14,
+        1000,
+      );
+      expect(
+        s150.dCotisDep,
+        closeTo(plein, 0.0005),
+        reason: '150 h : abattement intégral',
+      );
+      expect(
+        s149.dCotisDep,
+        greaterThan(s150.dCotisDep),
+        reason:
+            '149 h : abattement réduit, donc assiette et cotisation '
+            'plus élevées',
+      );
     });
 
     test('AB3 — le même exemple transposé à juin 2026 : 400,48 €', () {
@@ -1943,8 +2198,11 @@ void main() {
 
       final s = creer(date: DateTime(2026, 8, 1), brut: 3000, heures: 100);
       moteur.calculBrutNet(s);
-      final double attendu =
-          cotisationAttendue(((3000 - 400.48) * 100).round(), 14, 1000);
+      final double attendu = cotisationAttendue(
+        ((3000 - 400.48) * 100).round(),
+        14,
+        1000,
+      );
       expect(s.dCotisDep, closeTo(attendu, 0.0005));
     });
 
@@ -1953,10 +2211,17 @@ void main() {
       // quart arrondi du SSM, ce test le dirait au lieu de laisser le moteur
       // diverger en silence.
       for (final d in [
-        DateTime(2022, 2, 1), DateTime(2022, 6, 1), DateTime(2023, 1, 15),
-        DateTime(2023, 3, 1), DateTime(2023, 6, 1), DateTime(2023, 10, 1),
-        DateTime(2024, 6, 1), DateTime(2025, 3, 1), DateTime(2025, 7, 1),
-        DateTime(2026, 3, 1), DateTime(2026, 8, 1),
+        DateTime(2022, 2, 1),
+        DateTime(2022, 6, 1),
+        DateTime(2023, 1, 15),
+        DateTime(2023, 3, 1),
+        DateTime(2023, 6, 1),
+        DateTime(2023, 10, 1),
+        DateTime(2024, 6, 1),
+        DateTime(2025, 3, 1),
+        DateTime(2025, 7, 1),
+        DateTime(2026, 3, 1),
+        DateTime(2026, 8, 1),
       ]) {
         final p = ReferentielParametres.pourDate(d)!;
         expect(p.abattementConcordeAvecQuartSSM, isTrue, reason: '$d');
@@ -1999,29 +2264,33 @@ void main() {
       return (dixMilliemes + 50) ~/ 100;
     }
 
-    test('AC1 — les deux voies donnent le même centime, sur tout le barème',
-        () {
-      final taux = <String, List<int>>{
-        'accident 0,5525 %': [5525, 1000000],
-        'accident 0,9750 %': [9750, 1000000],
-        'maladie soins': [28, 1000],
-        'maladie espèces': [25, 10000],
-        'pension': [85, 1000],
-        'dépendance': [14, 1000],
-        'mutualité 1': [23, 10000],
-        'mutualité 4': [266, 10000],
-        'santé au travail': [14, 10000],
-      };
+    test(
+      'AC1 — les deux voies donnent le même centime, sur tout le barème',
+      () {
+        final taux = <String, List<int>>{
+          'accident 0,5525 %': [5525, 1000000],
+          'accident 0,9750 %': [9750, 1000000],
+          'maladie soins': [28, 1000],
+          'maladie espèces': [25, 10000],
+          'pension': [85, 1000],
+          'dépendance': [14, 1000],
+          'mutualité 1': [23, 10000],
+          'mutualité 4': [266, 10000],
+          'santé au travail': [14, 10000],
+        };
 
-      taux.forEach((nom, f) {
-        for (int k = 0; k < 2000; k++) {
-          final int cents = 1 + k * 251; // pas premier, jusqu'à ~5 000 €
-          expect(avecTroncature(cents, f[0], f[1]),
+        taux.forEach((nom, f) {
+          for (int k = 0; k < 2000; k++) {
+            final int cents = 1 + k * 251; // pas premier, jusqu'à ~5 000 €
+            expect(
+              avecTroncature(cents, f[0], f[1]),
               sansTroncature(cents, f[0], f[1]),
-              reason: '$nom, assiette ${cents / 100} €');
-        }
-      });
-    });
+              reason: '$nom, assiette ${cents / 100} €',
+            );
+          }
+        });
+      },
+    );
 
     test('AC2 — la raison : le chiffre des millièmes décide seul', () {
       // 0,004 9999 descend ; 0,005 0001 monte. Dans les deux cas la
@@ -2056,11 +2325,16 @@ void main() {
       moteur.calculBrutNet(sans);
       moteur.calculBrutNet(avec);
 
-      expect(avec.dCotisMutuPatr, closeTo(sans.dCotisMutuPatr, 0.0005),
-          reason: 'la mutualité ne bouge pas quand seul l\'avantage change');
-      expect(avec.dCotisMutuPatr,
-          closeTo(cotisationAttendue(300000, 23, 10000), 0.0005),
-          reason: '0,23 % sur 3 000 € de numéraire, pas sur 3 500 €');
+      expect(
+        avec.dCotisMutuPatr,
+        closeTo(sans.dCotisMutuPatr, 0.0005),
+        reason: 'la mutualité ne bouge pas quand seul l\'avantage change',
+      );
+      expect(
+        avec.dCotisMutuPatr,
+        closeTo(cotisationAttendue(300000, 23, 10000), 0.0005),
+        reason: '0,23 % sur 3 000 € de numéraire, pas sur 3 500 €',
+      );
     });
 
     test('AD2 — les autres branches, elles, incluent bien l\'avantage', () {
@@ -2075,12 +2349,17 @@ void main() {
       expect(avec.dCotisCMP, greaterThan(sans.dCotisCMP), reason: 'pension');
       expect(avec.dCotisSoinsPatr, greaterThan(sans.dCotisSoinsPatr));
       expect(avec.dCotisPensionPatr, greaterThan(sans.dCotisPensionPatr));
-      expect(avec.dCotisASACPatr, greaterThan(sans.dCotisASACPatr),
-          reason: 'accident');
-      expect(avec.dCotisSATPatr, greaterThan(sans.dCotisSATPatr),
-          reason: 'santé au travail');
-      expect(avec.dCotisDep, greaterThan(sans.dCotisDep),
-          reason: 'dépendance');
+      expect(
+        avec.dCotisASACPatr,
+        greaterThan(sans.dCotisASACPatr),
+        reason: 'accident',
+      );
+      expect(
+        avec.dCotisSATPatr,
+        greaterThan(sans.dCotisSATPatr),
+        reason: 'santé au travail',
+      );
+      expect(avec.dCotisDep, greaterThan(sans.dCotisDep), reason: 'dépendance');
 
       // Espèces : inchangé, comme la mutualité.
       expect(avec.dCotisCME, closeTo(sans.dCotisCME, 0.0005));
@@ -2095,10 +2374,10 @@ void main() {
       // l'égalité des deux lignes, dont dépend l'assiette partagée.
       for (final c in ComposantRemuneration.values) {
         expect(
-            MatriceAssiettesCcss.contribue(c, BrancheCotisation.mutualite),
-            MatriceAssiettesCcss.contribue(
-                c, BrancheCotisation.maladieEspeces),
-            reason: '$c : les deux lignes doivent rester identiques');
+          MatriceAssiettesCcss.contribue(c, BrancheCotisation.mutualite),
+          MatriceAssiettesCcss.contribue(c, BrancheCotisation.maladieEspeces),
+          reason: '$c : les deux lignes doivent rester identiques',
+        );
       }
 
       // Et dans le moteur, à taux égal, les deux montants se déduisent l'un
@@ -2107,8 +2386,11 @@ void main() {
       moteur.calculBrutNet(s);
       final baseEsp = s.dCotisCME / 0.0025;
       final baseMut = s.dCotisMutuPatr / 0.0023;
-      expect(baseMut, closeTo(baseEsp, 1.0),
-          reason: 'même assiette, à l\'arrondi près');
+      expect(
+        baseMut,
+        closeTo(baseEsp, 1.0),
+        reason: 'même assiette, à l\'arrondi près',
+      );
     });
 
     test('AD4 — sans avantage en nature, rien ne change', () {

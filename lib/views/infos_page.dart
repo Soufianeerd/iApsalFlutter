@@ -143,7 +143,8 @@ class InfosPage extends StatelessWidget {
     // passe de 968,04 a 992,24 et le SSM de 2 703,74 a 2 771,33. Les valeurs
     // etaient codees en dur et restaient figees a janvier.
     final maintenant = horloge();
-    final p = ReferentielParametres.pourDate(maintenant) ??
+    final p =
+        ReferentielParametres.pourDate(maintenant) ??
         ReferentielParametres.toutes.first;
     final double ssm = p.salaireSocialMinimum;
 
@@ -249,8 +250,10 @@ class InfosPage extends StatelessWidget {
                     children: [
                       _buildRow("Indice 100 :", formaterEuros(p.indice)),
                       const Divider(),
-                      _buildRow("Salaire minimum Garanti I100 :",
-                          formaterEuros(ssmReferenceIndice100)),
+                      _buildRow(
+                        "Salaire minimum Garanti I100 :",
+                        formaterEuros(ssmReferenceIndice100),
+                      ),
                       const Divider(),
 
                       _buildRow(
