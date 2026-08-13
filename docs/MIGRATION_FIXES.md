@@ -476,9 +476,35 @@ Classe 2 :
 - `9100 – 119660`, puis `119660 – 29445` — **borne supérieure inférieure à la
   borne inférieure**, condition jamais vraie.
 
+**Conséquence mesurée.** Sur un brut de 4 575 € en juin 2026, la base
+imposable vaut 4 045 € et tombe dans le recouvrement `4015-4210` /
+`3955-4400` : l'application iOS retient **574,90 €** au lieu de **578,40 €**.
+Elle sous-impose de 3,50 € sur toute la plage.
+
+Le recouvrement produit en outre une **décroissance** de l'impôt : à 4 015 €
+de base l'iOS retient 530,55 €, à 4 020 € il retient 528,38 €. Gagner 5 € de
+plus fait payer 2 € de moins.
+
+La démonstration ne sort pas du fichier Swift. Un barème progressif est continu
+à ses bornes, et
+
+```
+4210 × 0,34 − 834,625 = 596,775
+4210 × 0,36 − 918,825 = 596,775
+```
+
+Les deux tranches se raccordent exactement en 4 210 : c'est là que celle à
+36 % commence, pas à 3 955.
+
 Aucune correction n'a été dérivée de ce fichier. Les barèmes Flutter sont
 validés contre le référentiel publié par l'ACD et confrontés à 1 327 points de
 son calculateur officiel.
+
+**Verrouillage.** `test/bareme_monotonie_test.dart` vérifie désormais trois
+propriétés qu'un barème progressif possède nécessairement, sans connaître
+aucune valeur attendue : croissance, absence de saut supérieur au taux
+marginal maximal, et non-recouvrement des tranches. Ces tests auraient détecté
+les onze bornes fausses et ce chevauchement.
 
 ---
 

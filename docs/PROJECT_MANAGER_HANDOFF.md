@@ -89,7 +89,12 @@ vérifiables.
 | Historique | migré |
 | Export PDF | migré, **russe et arabe corrigés** |
 | Dix langues | migré |
-| Crédit d'impôt monoparental | **non implémenté** — l'interrupteur iOS n'a jamais rien fait |
+| Crédit d'impôt monoparental | interrupteur présent, **montant non calculé** — voir la section 15 |
+
+**Reprise du projet.** Un développeur qui n'a pas écrit ce code trouvera dans
+[`ONBOARDING.md`](ONBOARDING.md) de quoi être opérationnel en une demi-journée :
+les cinq règles du projet et leur raison d'être, le moteur en treize étapes, les
+tâches courantes avec leurs pièges, et ce qui reste à faire.
 
 ## 6. Le moteur de calcul, en une page
 
@@ -290,8 +295,25 @@ Android en clés de debug, refusée par Google Play.
    l'application existante. Le défaut est aujourd'hui la compatibilité, pour
    ne pas modifier les résultats livrés. C'est une décision de responsabilité.
 5. **Le chinois dans le PDF.** Arbitrage entre couverture et taille.
-6. **Le crédit d'impôt monoparental.** Non implémenté. L'implémenter demande
-   la transcription de l'article 154*ter*.
+6. **Le crédit d'impôt monoparental.** L'interrupteur est présent à l'écran,
+   comme dans l'application iOS ; le montant n'est pas calculé, comme dans
+   l'application iOS.
+
+   La raison n'est pas un oubli. Le CIM dépend du **revenu imposable ajusté
+   annuel** du contribuable et des **allocations perçues par l'enfant** — deux
+   données qu'un simulateur brut → net ne connaît pas. Il n'est d'ailleurs pas
+   calculé par l'employeur : l'administration le détermine et l'inscrit sur la
+   fiche de retenue, que l'employeur applique.
+
+   L'approche recommandée est donc un **champ de saisie du montant mensuel**,
+   sur le modèle de l'abattement de maintien dans la vie professionnelle, déjà
+   traité ainsi. Le déduire d'un revenu annuel présumé donnerait un chiffre
+   faux dès qu'il y a une prime ou un changement d'employeur.
+
+**Décision prise le 13 août 2026** — parité : le moteur **reste conforme** aux
+sources officielles. Les trois écarts avec Apsal (mutualité décalée, santé au
+travail périmée, chevauchement de tranches fiscales) sont assumés et
+documentés.
 
 ## 16. Recommandation
 

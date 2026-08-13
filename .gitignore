@@ -58,3 +58,6 @@ app.*.map.json
 
 # Netlify
 .netlify/
+
+# Orphelins laissés par le montage réseau
+.fuse_hidden*

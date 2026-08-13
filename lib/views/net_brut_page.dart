@@ -86,6 +86,7 @@ class _NetBrutPageState extends State<NetBrutPage> {
   /// du Swift.
   final FocusNode _focusTxImpot = FocusNode();
   bool _bCalculCI = true;
+  bool _bCalculCIM = true;
 
   final TextEditingController _netController = TextEditingController();
   final TextEditingController _hmcController = TextEditingController(
@@ -214,6 +215,7 @@ class _NetBrutPageState extends State<NetBrutPage> {
     Salaire loSalaire = Salaire();
     loSalaire.iAnnee = _iAnnee;
     loSalaire.iMois = _iMoisCalcul;
+    loSalaire.bCalculCIM = _bCalculCIM;
     loSalaire.dHMC =
         double.tryParse(_hmcController.text.replaceAll(',', '.')) ?? 173.0;
     loSalaire.dNet =
@@ -509,6 +511,19 @@ class _NetBrutPageState extends State<NetBrutPage> {
                           title: Text(l10n.taxCreditCIS),
                           value: _bCalculCI,
                           onChanged: (val) => setState(() => _bCalculCI = val),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        // Crédit d'impôt monoparental, art. 154ter L.I.R.
+                        //
+                        // Le montant n'est pas encore calculé : la formule
+                        // officielle n'a pas été transcrite. L'interrupteur est
+                        // conservé à l'identique de l'application iOS, et son
+                        // état est transmis au modèle — voir `bCalculCIM`.
+                        SwitchListTile(
+                          key: const Key('interrupteurCIM'),
+                          title: Text(l10n.taxCreditCIM),
+                          value: _bCalculCIM,
+                          onChanged: (val) => setState(() => _bCalculCIM = val),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ],
