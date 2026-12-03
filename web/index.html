@@ -29,10 +29,31 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>iapsal_flutter</title>
+  <title>iApsal — Démonstration mobile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e8e9ef}
+    .demo-phone{position:relative;width:min(410px,100%);height:100%;background:#fff;overflow:hidden}
+    .demo-phone iframe{width:100%;height:100%;display:block;border:0;border-radius:inherit}
+    body.preview{display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+    @media(min-width:600px){
+      body.preview{padding:18px;background:radial-gradient(ellipse at 50% 20%,#fff,#dce0e9)}
+      .demo-phone{height:min(850px,calc(100dvh - 36px));border:9px solid #22242b;border-radius:42px;box-shadow:0 24px 70px #18223740}
+    }
+    @media(max-width:599px){.demo-phone{width:100%;height:100dvh}}
+  </style>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    if(new URLSearchParams(location.search).get('app')==='1'||window.innerWidth<600){
+      var script=document.createElement('script');script.src='flutter_bootstrap.js';script.async=true;document.body.appendChild(script);
+    }else{
+      document.body.classList.add('preview');
+      var phone=document.createElement('main');phone.className='demo-phone';
+      var frame=document.createElement('iframe');frame.title='iApsal — application mobile interactive';
+      frame.src='?app=1';frame.allow='clipboard-write';phone.appendChild(frame);document.body.appendChild(phone);
+    }
+  </script>
 </body>
 </html>
